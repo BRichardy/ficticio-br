@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { geradores, TIPOS_GERADOR } from './geradores/index.ts';
 import type { TipoGerador } from './geradores/index.ts';
 import { rodar } from './nucleo.ts';
+import { php } from './php.ts';
 import { DIALETOS, sql } from './sql.ts';
 import type { Dialeto } from './sql.ts';
 import { listarPaises, obterPais, PAIS_PADRAO } from './paises/index.ts';
@@ -29,6 +30,7 @@ Opções
       --sem-formato      sem pontos, traços e parênteses
   -j, --json             sempre imprime JSON
       --sql              imprime comandos INSERT, um por linha gerada
+      --php              imprime um arquivo PHP com return [ ... ], para seeders e fixtures
       --tabela <nome>    nome da tabela no --sql (padrão, o plural do tipo, como pessoas)
       --dialeto <nome>   postgres, mysql, sqlserver ou sqlite (padrão postgres), para o --sql
   -h, --ajuda            mostra esta ajuda
@@ -38,6 +40,7 @@ Exemplos
   ficticio-br pessoa --quantidade 3 --seed 42
   ficticio-br endereco --estado BA --cidade Salvador
   ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
+  ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
 
 Os dados são fictícios e servem só para testes.
 `;
@@ -62,6 +65,7 @@ export function executar(argv: string[]): string {
       'sem-formato': { type: 'boolean' },
       json: { type: 'boolean', short: 'j' },
       sql: { type: 'boolean' },
+      php: { type: 'boolean' },
       tabela: { type: 'string' },
       dialeto: { type: 'string' },
       ajuda: { type: 'boolean', short: 'h' },
@@ -104,6 +108,8 @@ export function executar(argv: string[]): string {
     opcoes.quantidade = n;
   }
 
+  if (values.sql && values.php) throw new Error('--sql e --php não podem ser usados juntos. Escolha um formato.');
+  if (values.php && values.json) throw new Error('--php e --json não podem ser usados juntos. Escolha um formato.');
   if (values.sql) {
     if (values.json) throw new Error('--sql e --json não podem ser usados juntos. Escolha um formato.');
     if (values.dialeto !== undefined && !(DIALETOS as readonly string[]).includes(values.dialeto)) {
@@ -118,6 +124,8 @@ export function executar(argv: string[]): string {
   if (values.tabela !== undefined || values.dialeto !== undefined) {
     throw new Error('--tabela e --dialeto só valem junto com --sql.');
   }
+
+  if (values.php) return php(tipo as TipoGerador, opcoes as never);
 
   const gerar = geradores[tipo as TipoGerador] as Gerar<unknown, OpcoesBase>;
   const resultado = rodar(gerar, opcoes as OpcoesBase & { quantidade?: number });

@@ -142,6 +142,34 @@ sql('cpf', { quantidade: 5, dialeto: 'sqlserver' });
 
 The dialect changes how names are quoted: double quotes in `postgres` and `sqlite`, backticks in `mysql` and square brackets in `sqlserver`. Single quotes inside values are doubled, so a name like `Sant'Ana` does not break the command (in `mysql` the backslash is escaped too). The table and column names are validated, and an invalid one fails with a clear message. Simple types like `cpf` and `nome` become one column named after the type. The same seed always gives the same SQL.
 
+### PHP
+
+`php()` returns a PHP file that starts with `<?php` and does a `return [ ... ];`, using the short array syntax, ready for a seeder or a fixture (in Laravel, for example). Nested objects stay nested, so the address of a `pessoa` is an associative array under `'endereco'`, and a missing `complemento` becomes `null`.
+
+```ts
+import { php } from 'ficticio-br';
+
+php('pessoa', { quantidade: 3, seed: 42 });
+php('cpf', { quantidade: 100 });
+```
+
+```php
+<?php
+
+return [
+    [
+        'nome' => 'Raimundo Lopes Rodrigues',
+        'cpf' => '451.687.793-79',
+        'endereco' => [
+            'cidade' => 'Juazeiro do Norte',
+            'complemento' => null,
+        ],
+    ],
+];
+```
+
+The result is always a list, even without `quantidade` or with `quantidade: 1`, so the file always has the same shape and you can loop over it. Strings use single quotes, and only the single quote and the backslash are escaped. With `quantidade: 0` the result is `return [];`. The same seed always gives the same PHP.
+
 ### Validators
 
 Handy to check your own code against the same rules.
@@ -160,12 +188,15 @@ npx ficticio-br cpf --sem-formato
 npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
 npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
+npx ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
 npx ficticio-br --ajuda
 ```
 
 Objects are printed as JSON. Simple values are printed one per line, or as JSON with `--json`.
 
 With `--sql`, it prints `INSERT` commands instead. `--tabela <name>` sets the table and `--dialeto <postgres|mysql|sqlserver|sqlite>` picks the dialect. Both only work together with `--sql`, and `--sql` cannot be combined with `--json`.
+
+With `--php`, it prints a PHP file with `return [ ... ];`. `--php` cannot be combined with `--sql` or `--json`, and `--tabela` and `--dialeto` do not apply to it.
 
 ## What is inside the data
 

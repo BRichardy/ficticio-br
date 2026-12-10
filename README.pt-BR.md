@@ -140,6 +140,34 @@ sql('cpf', { quantidade: 5, dialeto: 'sqlserver' });
 
 O dialeto muda como os nomes são citados, com aspas duplas em `postgres` e `sqlite`, crase em `mysql` e colchetes em `sqlserver`. Aspas simples dentro dos valores são dobradas, então um nome como `Sant'Ana` não quebra o comando (no `mysql` a barra invertida também é escapada). Os nomes da tabela e das colunas são validados, e um nome inválido dá um erro claro. Tipos simples, como `cpf` e `nome`, viram uma coluna com o nome do tipo. A mesma seed sempre gera o mesmo SQL.
 
+### PHP
+
+`php()` devolve um arquivo PHP que começa com `<?php` e faz um `return [ ... ];`, na sintaxe curta de arrays, pronto para um seeder ou uma fixture (no Laravel, por exemplo). Objetos aninhados continuam aninhados, então o endereço de uma `pessoa` é um array associativo em `'endereco'`, e um `complemento` ausente vira `null`.
+
+```ts
+import { php } from 'ficticio-br';
+
+php('pessoa', { quantidade: 3, seed: 42 });
+php('cpf', { quantidade: 100 });
+```
+
+```php
+<?php
+
+return [
+    [
+        'nome' => 'Raimundo Lopes Rodrigues',
+        'cpf' => '451.687.793-79',
+        'endereco' => [
+            'cidade' => 'Juazeiro do Norte',
+            'complemento' => null,
+        ],
+    ],
+];
+```
+
+O resultado é sempre uma lista, mesmo sem `quantidade` ou com `quantidade: 1`, então o arquivo tem sempre o mesmo formato e dá para percorrer com um laço. As strings usam aspas simples, e só a aspa simples e a barra invertida são escapadas. Com `quantidade: 0` o resultado é `return [];`. A mesma seed sempre gera o mesmo PHP.
+
 ### Validadores
 
 Servem para conferir o seu próprio código com as mesmas regras.
@@ -158,12 +186,15 @@ npx ficticio-br cpf --sem-formato
 npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
 npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
+npx ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
 npx ficticio-br --ajuda
 ```
 
 Objetos saem em JSON. Valores simples saem um por linha, ou em JSON com `--json`.
 
 Com `--sql`, ele imprime comandos `INSERT`. `--tabela <nome>` define a tabela e `--dialeto <postgres|mysql|sqlserver|sqlite>` escolhe o dialeto. Os dois só valem junto com `--sql`, e `--sql` não pode ser usado com `--json`.
+
+Com `--php`, ele imprime um arquivo PHP com `return [ ... ];`. `--php` não pode ser usado com `--sql` nem com `--json`, e `--tabela` e `--dialeto` não valem para ele.
 
 ## O que tem nos dados
 
