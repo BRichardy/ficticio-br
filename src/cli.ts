@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util';
 import { geradores, TIPOS_GERADOR } from './geradores/index.ts';
 import type { TipoGerador } from './geradores/index.ts';
 import { rodar } from './nucleo.ts';
+import { DIALETOS, sql } from './sql.ts';
+import type { Dialeto } from './sql.ts';
 import { listarPaises, obterPais, PAIS_PADRAO } from './paises/index.ts';
 import type { Gerar } from './nucleo.ts';
 import type { OpcoesBase } from './tipos.ts';
@@ -26,12 +28,16 @@ Opções
       --tipo <valor>     fixo ou celular em telefone, cpf ou cnpj em documento
       --sem-formato      sem pontos, traços e parênteses
   -j, --json             sempre imprime JSON
+      --sql              imprime comandos INSERT, um por linha gerada
+      --tabela <nome>    nome da tabela no --sql (padrão, o plural do tipo, como pessoas)
+      --dialeto <nome>   postgres, mysql, sqlserver ou sqlite (padrão postgres), para o --sql
   -h, --ajuda            mostra esta ajuda
 
 Exemplos
   ficticio-br cpf
   ficticio-br pessoa --quantidade 3 --seed 42
   ficticio-br endereco --estado BA --cidade Salvador
+  ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
 
 Os dados são fictícios e servem só para testes.
 `;
@@ -55,6 +61,9 @@ export function executar(argv: string[]): string {
       tipo: { type: 'string' },
       'sem-formato': { type: 'boolean' },
       json: { type: 'boolean', short: 'j' },
+      sql: { type: 'boolean' },
+      tabela: { type: 'string' },
+      dialeto: { type: 'string' },
       ajuda: { type: 'boolean', short: 'h' },
     },
   });
@@ -93,6 +102,21 @@ export function executar(argv: string[]): string {
     const n = Number(values.quantidade);
     if (!Number.isInteger(n) || n < 0) throw new Error('--quantidade precisa ser um inteiro positivo.');
     opcoes.quantidade = n;
+  }
+
+  if (values.sql) {
+    if (values.json) throw new Error('--sql e --json não podem ser usados juntos. Escolha um formato.');
+    if (values.dialeto !== undefined && !(DIALETOS as readonly string[]).includes(values.dialeto)) {
+      throw new Error(`dialeto desconhecido "${values.dialeto}". Dialetos disponíveis: ${DIALETOS.join(', ')}.`);
+    }
+    return sql(tipo as TipoGerador, {
+      ...opcoes,
+      ...(values.tabela !== undefined ? { tabela: values.tabela } : {}),
+      ...(values.dialeto !== undefined ? { dialeto: values.dialeto as Dialeto } : {}),
+    } as never);
+  }
+  if (values.tabela !== undefined || values.dialeto !== undefined) {
+    throw new Error('--tabela e --dialeto só valem junto com --sql.');
   }
 
   const gerar = geradores[tipo as TipoGerador] as Gerar<unknown, OpcoesBase>;

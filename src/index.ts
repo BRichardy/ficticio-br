@@ -19,6 +19,8 @@ export const pessoa = criarFuncao(geradores.pessoa);
 export { gerador } from './gerador.ts';
 export type { GeradorComSeed } from './gerador.ts';
 export { json } from './json.ts';
+export { sql, DIALETOS } from './sql.ts';
+export type { Dialeto, OpcoesSql } from './sql.ts';
 export { TIPOS_GERADOR } from './geradores/index.ts';
 export type { TipoGerador } from './geradores/index.ts';
 

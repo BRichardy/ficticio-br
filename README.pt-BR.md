@@ -121,6 +121,25 @@ import { json } from 'ficticio-br';
 json('pessoa', { quantidade: 3, seed: 42 }); // texto JSON com 3 pessoas
 ```
 
+### SQL
+
+`sql()` devolve um `INSERT` para cada linha gerada, pronto para popular um banco de testes. Objetos aninhados viram colunas separadas, então o endereço de uma `pessoa` vira `endereco_logradouro`, `endereco_numero`, `endereco_complemento`, `endereco_bairro`, `endereco_cidade`, `endereco_estado` e `endereco_cep`. Um `complemento` ausente vira `NULL`.
+
+```ts
+import { sql } from 'ficticio-br';
+
+sql('pessoa', { quantidade: 3, seed: 42 });
+sql('pessoa', { quantidade: 10, tabela: 'clientes', dialeto: 'mysql' });
+sql('cpf', { quantidade: 5, dialeto: 'sqlserver' });
+```
+
+| Opção | O que faz |
+| --- | --- |
+| `tabela` | Nome da tabela. Só letras, números e underscore. O padrão é o plural do tipo, como `pessoas` para `pessoa` |
+| `dialeto` | `'postgres'` (padrão), `'mysql'`, `'sqlserver'` ou `'sqlite'` |
+
+O dialeto muda como os nomes são citados, com aspas duplas em `postgres` e `sqlite`, crase em `mysql` e colchetes em `sqlserver`. Aspas simples dentro dos valores são dobradas, então um nome como `Sant'Ana` não quebra o comando (no `mysql` a barra invertida também é escapada). Os nomes da tabela e das colunas são validados, e um nome inválido dá um erro claro. Tipos simples, como `cpf` e `nome`, viram uma coluna com o nome do tipo. A mesma seed sempre gera o mesmo SQL.
+
 ### Validadores
 
 Servem para conferir o seu próprio código com as mesmas regras.
@@ -138,10 +157,13 @@ npx ficticio-br pessoa --quantidade 3 --seed 42
 npx ficticio-br cpf --sem-formato
 npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
+npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
 npx ficticio-br --ajuda
 ```
 
 Objetos saem em JSON. Valores simples saem um por linha, ou em JSON com `--json`.
+
+Com `--sql`, ele imprime comandos `INSERT`. `--tabela <nome>` define a tabela e `--dialeto <postgres|mysql|sqlserver|sqlite>` escolhe o dialeto. Os dois só valem junto com `--sql`, e `--sql` não pode ser usado com `--json`.
 
 ## O que tem nos dados
 

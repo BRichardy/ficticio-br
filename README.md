@@ -123,6 +123,25 @@ import { json } from 'ficticio-br';
 json('pessoa', { quantidade: 3, seed: 42 }); // a JSON string with 3 people
 ```
 
+### SQL
+
+`sql()` returns one `INSERT` per generated row, ready to seed a test database. Nested objects become separate columns, so the address of a `pessoa` turns into `endereco_logradouro`, `endereco_numero`, `endereco_complemento`, `endereco_bairro`, `endereco_cidade`, `endereco_estado` and `endereco_cep`. A missing `complemento` becomes `NULL`.
+
+```ts
+import { sql } from 'ficticio-br';
+
+sql('pessoa', { quantidade: 3, seed: 42 });
+sql('pessoa', { quantidade: 10, tabela: 'clientes', dialeto: 'mysql' });
+sql('cpf', { quantidade: 5, dialeto: 'sqlserver' });
+```
+
+| Option | What it does |
+| --- | --- |
+| `tabela` | Table name. Letters, numbers and underscore only. Default is the plural of the type, like `pessoas` for `pessoa` |
+| `dialeto` | `'postgres'` (default), `'mysql'`, `'sqlserver'` or `'sqlite'` |
+
+The dialect changes how names are quoted: double quotes in `postgres` and `sqlite`, backticks in `mysql` and square brackets in `sqlserver`. Single quotes inside values are doubled, so a name like `Sant'Ana` does not break the command (in `mysql` the backslash is escaped too). The table and column names are validated, and an invalid one fails with a clear message. Simple types like `cpf` and `nome` become one column named after the type. The same seed always gives the same SQL.
+
 ### Validators
 
 Handy to check your own code against the same rules.
@@ -140,10 +159,13 @@ npx ficticio-br pessoa --quantidade 3 --seed 42
 npx ficticio-br cpf --sem-formato
 npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
+npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
 npx ficticio-br --ajuda
 ```
 
 Objects are printed as JSON. Simple values are printed one per line, or as JSON with `--json`.
+
+With `--sql`, it prints `INSERT` commands instead. `--tabela <name>` sets the table and `--dialeto <postgres|mysql|sqlserver|sqlite>` picks the dialect. Both only work together with `--sql`, and `--sql` cannot be combined with `--json`.
 
 ## What is inside the data
 
