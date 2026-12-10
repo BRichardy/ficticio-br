@@ -1,0 +1,49 @@
+name: Adicionar um país / Add a country
+description: Incluir dados de um país além do Brasil, no formato local. Add data for a country besides Brazil, in the local format.
+title: "Adicionar o país [nome do país]"
+labels: ["data", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por querer levar o projeto para o seu país. Pode escrever em português ou em inglês.
+        Thanks for wanting to bring the project to your country. You can write in Portuguese or English.
+        O passo a passo está em "Como adicionar um país" no CONTRIBUTING.pt-BR.md, ou em "How to add a country" no CONTRIBUTING.md.
+        Os dados precisam ser escritos por você ou vir de conhecimento público. Não invente dados e não copie bases que você não tenha direito de copiar.
+  - type: input
+    id: pais
+    attributes:
+      label: País e código / Country and code
+      placeholder: "Portugal, PT"
+    validations:
+      required: true
+  - type: checkboxes
+    id: dados
+    attributes:
+      label: O que você pretende incluir / What you plan to add
+      options:
+        - label: Nomes e sobrenomes / Names and surnames
+        - label: Documentos, com dígito verificador se houver / Documents, with check digits if any
+        - label: Telefones / Phones
+        - label: Códigos postais / Postal codes
+        - label: Endereços, cidades e ruas / Addresses, cities and streets
+  - type: textarea
+    id: formatos
+    attributes:
+      label: Formatos locais / Local formats
+      description: Conte como são o telefone, o código postal e o documento principal da pessoa no seu país. Tell us how the phone, the postal code and the main person document look in your country.
+      placeholder: "Código postal com 7 dígitos, como 1000-001. Documento fiscal com 9 dígitos e dígito verificador."
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte das regras / Source of the rules
+      description: Link para a documentação pública das regras, se houver. Link to the public documentation of the rules, if any.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contribuição / Contribution
+      options:
+        - label: Posso abrir o pull request. I can open the pull request.
+        - label: Quero ajuda para começar. I would like help getting started.

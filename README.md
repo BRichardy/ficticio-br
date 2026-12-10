@@ -1,0 +1,178 @@
+# ficticio-br
+
+**English** | [Português](README.pt-BR.md)
+
+Fictitious data for tests and demos, starting with Brazil. Names, CPF, CNPJ, phones, CEP, addresses and e-mails that look right and pass the check digits, with zero dependencies. The structure is ready for other countries too, and contributions are welcome.
+
+> Everything here is made up. CPF and CNPJ numbers have valid check digits, so a random one can match a real person or company by pure chance. Use this only for tests, demos and development. Never use it to register, sign up or identify anyone for real.
+
+## Why
+
+Every Brazilian project needs the same fake data to fill a form, seed a database or record a demo. Generic fakers know nothing about CPF check digits, DDD per state or the CEP ranges of each city. This one does, it is tiny, and the data lives in plain files that anyone can improve.
+
+## Install
+
+```sh
+npm install ficticio-br
+```
+
+Works in Node 18+ and in the browser. It ships ESM and TypeScript types.
+
+## Quick start
+
+```ts
+import { pessoa, cpf, cnpj, endereco } from 'ficticio-br';
+
+cpf();                       // "845.168.775-03"
+cnpj({ formatado: false });  // "61720748000153"
+endereco({ estado: 'BA' });  // { logradouro, numero, bairro, cidade, estado, cep }
+pessoa({ seed: 42, estado: 'BA' });
+```
+
+```json
+{
+  "nome": "Leonardo Reis Lopes",
+  "sexo": "m",
+  "nascimento": "1953-10-14",
+  "cpf": "845.168.775-03",
+  "email": "leonardolopes89@example.net",
+  "telefone": "(74) 98397-8524",
+  "endereco": {
+    "logradouro": "Rua dos Ipês",
+    "numero": "593",
+    "bairro": "Centro",
+    "cidade": "Porto Seguro",
+    "estado": "BA",
+    "cep": "45810-526"
+  }
+}
+```
+
+The function names are in Portuguese because the domain is Brazilian. The options are too, and each one is explained below.
+
+## Generators
+
+| Function | What it returns |
+| --- | --- |
+| `nome()` | Full name, like `Juliana Costa Almeida` |
+| `cpf()` | CPF with valid check digits |
+| `cnpj()` | CNPJ with valid check digits (head office, ending in 0001) |
+| `telefone()` | Phone with a real DDD for the state |
+| `celular()` | Mobile phone, 9 digits starting with 9 |
+| `cep()` | CEP inside the range of the state |
+| `codigoPostal()` | Postal code of the chosen country. In Brazil it is the CEP |
+| `documento()` | A document of the chosen country, like `documento({ tipo: 'cnpj' })`. Without `tipo` it returns the person document |
+| `endereco()` | `logradouro`, `numero`, `complemento` (sometimes), `bairro`, `cidade`, `estado`, `cep` |
+| `email()` | E-mail built from a name, always on `example.com`, `example.org` or `example.net` |
+| `nascimento()` | Birth date as `YYYY-MM-DD` |
+| `pessoa()` | A full person, everything consistent with the same state |
+
+## Options
+
+Every generator accepts an object with these options. Not all of them apply to every function.
+
+| Option | What it does |
+| --- | --- |
+| `seed` | Same seed, same result. Number or string |
+| `pais` | Two letter country code, like `'BR'`. The default is `'BR'` |
+| `quantidade` | Returns a list with that many items |
+| `estado` | Limits the result to one state, like `'BA'` or `'ba'` |
+| `cidade` | Limits `endereco` and `pessoa` to a city of the state |
+| `formatado` | `false` removes dots, dashes and parentheses. Default is `true` |
+| `sexo` | `'f'` or `'m'`, for `nome` and `pessoa` |
+| `tipo` | `'celular'` or `'fixo'`, for `telefone` |
+| `nome` | A name to build the e-mail from, for `email` |
+
+```ts
+cpf({ quantidade: 3, seed: 1 });          // 3 CPFs, always the same ones
+nome({ sexo: 'f', completo: false });     // "Helena"
+telefone({ tipo: 'fixo', estado: 'SP' }); // "(11) 3456-7890"
+endereco({ estado: 'BA', cidade: 'Salvador' });
+email({ nome: 'João Pedro Ávila' });      // "joao_avila7@example.org"
+```
+
+### Countries
+
+Brazil is the only country with data for now, and it is the default, so nothing changes if you ignore `pais`. Asking for a country that does not exist yet fails with a clear message that lists the available ones.
+
+```ts
+nome({ pais: 'BR' });  // same as nome()
+nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil)
+```
+
+`cpf()`, `cnpj()` and `cep()` are Brazilian by nature. For any country use `documento()` and `codigoPostal()`.
+
+Each country lives in its own folder, `src/paises/br` for Brazil, with its own data and generators. If you know a country well, you can add it. See "How to add a country" in [CONTRIBUTING.md](CONTRIBUTING.md). You can also register your own country in your code with `registrarPais()`, without waiting for anyone.
+
+### Same seed across many fields
+
+`gerador()` shares one sequence between all the generators, which is handy to build a repeatable data set.
+
+```ts
+import { gerador } from 'ficticio-br';
+
+const g = gerador({ seed: 42 });
+const cliente = { nome: g.nome(), cpf: g.cpf(), cep: g.cep({ estado: 'BA' }) };
+```
+
+### JSON
+
+```ts
+import { json } from 'ficticio-br';
+
+json('pessoa', { quantidade: 3, seed: 42 }); // a JSON string with 3 people
+```
+
+### Validators
+
+Handy to check your own code against the same rules.
+
+```ts
+import { cpfValido, cnpjValido } from 'ficticio-br';
+
+cpfValido('529.982.247-25'); // true
+```
+
+## Command line
+
+```sh
+npx ficticio-br pessoa --quantidade 3 --seed 42
+npx ficticio-br cpf --sem-formato
+npx ficticio-br endereco --estado BA --cidade Salvador
+npx ficticio-br nome --pais BR
+npx ficticio-br --ajuda
+```
+
+Objects are printed as JSON. Simple values are printed one per line, or as JSON with `--json`.
+
+## What is inside the data
+
+The data is small and curated by hand, on purpose.
+
+- All 27 states, each with its DDDs, its CEP range and a few cities.
+- Bahia has extra care, with 14 cities and many real neighborhoods of Salvador.
+- CEPs fall inside the real range of the state, and of the city when we know it. The ranges are approximate, so a CEP may not point to the street you see.
+- Streets are generic or invented. An address can match a real one by coincidence.
+
+Want to add your city or your region? That is the easiest way to help, see [CONTRIBUTING.md](CONTRIBUTING.md). The Brazilian data lives in `src/paises/br/data`.
+
+## Contributing
+
+Contributions are very welcome, and you do not need to write code to help. There are two ways in.
+
+1. **More data from Brazil.** Cities, neighborhoods, streets and regional names. Each state has its own small file in `src/paises/br/data/estados`.
+2. **Other countries.** If you are from another country, you can add names, documents, phones, postal codes and addresses in the local format. There is a short guide for it.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and take a look at the open issues labeled `good first issue` and `help wanted`.
+
+## Development
+
+```sh
+npm install
+npm test         # runs with node:test, needs Node 22.18 or newer
+npm run build
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

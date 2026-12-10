@@ -1,0 +1,176 @@
+# ficticio-br
+
+[English](README.md) | **Português**
+
+Dados fictícios para testes e demos, começando pelo Brasil. Nomes, CPF, CNPJ, telefones, CEP, endereços e e-mails que parecem de verdade e passam nos dígitos verificadores, sem nenhuma dependência. A estrutura já está pronta para outros países, e contribuições são bem-vindas.
+
+> Tudo aqui é inventado. CPF e CNPJ saem com dígitos verificadores válidos, então um número sorteado pode coincidir com o de uma pessoa ou empresa real por puro acaso. Use só em testes, demos e desenvolvimento. Nunca use para cadastrar, assinar ou identificar alguém de verdade.
+
+## Por que existe
+
+Todo projeto brasileiro precisa dos mesmos dados falsos para preencher um formulário, popular um banco ou gravar uma demo. Os geradores genéricos não sabem calcular o dígito do CPF, não conhecem o DDD de cada estado nem as faixas de CEP de cada cidade. Este sabe, é pequeno e os dados ficam em arquivos simples que qualquer pessoa pode melhorar.
+
+## Instalação
+
+```sh
+npm install ficticio-br
+```
+
+Funciona no Node 18 ou mais novo e no navegador. Vem em ESM e com tipos do TypeScript.
+
+## Começando
+
+```ts
+import { pessoa, cpf, cnpj, endereco } from 'ficticio-br';
+
+cpf();                       // "845.168.775-03"
+cnpj({ formatado: false });  // "61720748000153"
+endereco({ estado: 'BA' });  // { logradouro, numero, bairro, cidade, estado, cep }
+pessoa({ seed: 42, estado: 'BA' });
+```
+
+```json
+{
+  "nome": "Leonardo Reis Lopes",
+  "sexo": "m",
+  "nascimento": "1953-10-14",
+  "cpf": "845.168.775-03",
+  "email": "leonardolopes89@example.net",
+  "telefone": "(74) 98397-8524",
+  "endereco": {
+    "logradouro": "Rua dos Ipês",
+    "numero": "593",
+    "bairro": "Centro",
+    "cidade": "Porto Seguro",
+    "estado": "BA",
+    "cep": "45810-526"
+  }
+}
+```
+
+## Geradores
+
+| Função | O que devolve |
+| --- | --- |
+| `nome()` | Nome completo, como `Juliana Costa Almeida` |
+| `cpf()` | CPF com dígitos verificadores válidos |
+| `cnpj()` | CNPJ com dígitos verificadores válidos (matriz, final 0001) |
+| `telefone()` | Telefone com DDD real do estado |
+| `celular()` | Celular, 9 dígitos começando com 9 |
+| `cep()` | CEP dentro da faixa do estado |
+| `codigoPostal()` | Código postal do país escolhido. No Brasil é o CEP |
+| `documento()` | Um documento do país escolhido, como `documento({ tipo: 'cnpj' })`. Sem `tipo` devolve o documento da pessoa |
+| `endereco()` | `logradouro`, `numero`, `complemento` (às vezes), `bairro`, `cidade`, `estado`, `cep` |
+| `email()` | E-mail montado a partir de um nome, sempre em `example.com`, `example.org` ou `example.net` |
+| `nascimento()` | Data de nascimento no formato `AAAA-MM-DD` |
+| `pessoa()` | Uma pessoa completa, tudo combinando com o mesmo estado |
+
+## Opções
+
+Todo gerador aceita um objeto com estas opções. Nem todas servem para todas as funções.
+
+| Opção | O que faz |
+| --- | --- |
+| `seed` | Mesma seed, mesmo resultado. Número ou texto |
+| `pais` | Código do país com 2 letras, como `'BR'`. O padrão é `'BR'` |
+| `quantidade` | Devolve uma lista com essa quantidade de itens |
+| `estado` | Limita o resultado a um estado, como `'BA'` ou `'ba'` |
+| `cidade` | Limita `endereco` e `pessoa` a uma cidade do estado |
+| `formatado` | `false` tira pontos, traços e parênteses. O padrão é `true` |
+| `sexo` | `'f'` ou `'m'`, para `nome` e `pessoa` |
+| `tipo` | `'celular'` ou `'fixo'`, para `telefone` |
+| `nome` | Um nome para montar o e-mail, em `email` |
+
+```ts
+cpf({ quantidade: 3, seed: 1 });          // 3 CPFs, sempre os mesmos
+nome({ sexo: 'f', completo: false });     // "Helena"
+telefone({ tipo: 'fixo', estado: 'SP' }); // "(11) 3456-7890"
+endereco({ estado: 'BA', cidade: 'Salvador' });
+email({ nome: 'João Pedro Ávila' });      // "joao_avila7@example.org"
+```
+
+### Países
+
+Por enquanto só o Brasil tem dados, e ele é o padrão, então nada muda se você ignorar o `pais`. Pedir um país que ainda não existe dá um erro claro, com a lista dos disponíveis.
+
+```ts
+nome({ pais: 'BR' });  // igual a nome()
+nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil)
+```
+
+`cpf()`, `cnpj()` e `cep()` são brasileiros por natureza. Para qualquer país use `documento()` e `codigoPostal()`.
+
+Cada país fica na sua pasta, `src/paises/br` no caso do Brasil, com dados e geradores próprios. Se você conhece bem um país, pode incluí-lo. Veja "Como adicionar um país" no [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md). Você também pode registrar o seu país direto no seu código com `registrarPais()`, sem esperar ninguém.
+
+### Mesma seed para vários campos
+
+O `gerador()` divide uma única sequência entre todos os geradores, o que ajuda a montar um conjunto de dados repetível.
+
+```ts
+import { gerador } from 'ficticio-br';
+
+const g = gerador({ seed: 42 });
+const cliente = { nome: g.nome(), cpf: g.cpf(), cep: g.cep({ estado: 'BA' }) };
+```
+
+### JSON
+
+```ts
+import { json } from 'ficticio-br';
+
+json('pessoa', { quantidade: 3, seed: 42 }); // texto JSON com 3 pessoas
+```
+
+### Validadores
+
+Servem para conferir o seu próprio código com as mesmas regras.
+
+```ts
+import { cpfValido, cnpjValido } from 'ficticio-br';
+
+cpfValido('529.982.247-25'); // true
+```
+
+## Linha de comando
+
+```sh
+npx ficticio-br pessoa --quantidade 3 --seed 42
+npx ficticio-br cpf --sem-formato
+npx ficticio-br endereco --estado BA --cidade Salvador
+npx ficticio-br nome --pais BR
+npx ficticio-br --ajuda
+```
+
+Objetos saem em JSON. Valores simples saem um por linha, ou em JSON com `--json`.
+
+## O que tem nos dados
+
+Os dados são pequenos e curados à mão, de propósito.
+
+- Os 27 estados, cada um com seus DDDs, a faixa de CEP e algumas cidades.
+- A Bahia recebeu mais carinho, com 14 cidades e vários bairros reais de Salvador.
+- Os CEPs ficam dentro da faixa real do estado, e da cidade quando a gente conhece. As faixas são aproximadas, então um CEP pode não apontar para a rua que aparece.
+- As ruas são genéricas ou inventadas. Um endereço pode coincidir com um real por acaso.
+
+Quer incluir a sua cidade ou a sua região? Essa é a forma mais fácil de ajudar, veja o [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md). Os dados do Brasil ficam em `src/paises/br/data`.
+
+## Como contribuir
+
+Toda ajuda é bem-vinda, e você não precisa escrever código. Há dois caminhos.
+
+1. **Mais dados do Brasil.** Cidades, bairros, ruas e nomes regionais. Cada estado tem seu arquivo pequeno em `src/paises/br/data/estados`.
+2. **Outros países.** Se você é de outro país, pode incluir nomes, documentos, telefones, códigos postais e endereços no formato local. Existe um guia curto para isso.
+
+Leia o [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) e dê uma olhada nas issues com os rótulos `good first issue` e `help wanted`.
+
+## Desenvolvimento
+
+```sh
+npm install
+npm test         # usa o node:test, precisa do Node 22.18 ou mais novo
+npm run build
+```
+
+## Licença
+
+MIT. Veja o arquivo [LICENSE](LICENSE).

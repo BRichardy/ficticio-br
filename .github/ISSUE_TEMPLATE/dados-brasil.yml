@@ -1,0 +1,75 @@
+name: Mais dados do Brasil / More data from Brazil
+description: Incluir ou corrigir cidades, bairros, ruas ou nomes regionais do Brasil. Add or fix Brazilian cities, neighborhoods, streets or regional names.
+title: "Dados do Brasil, [estado ou cidade]"
+labels: ["data", "good first issue", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar. Pode escrever em português ou em inglês.
+        Thanks for helping. You can write in Portuguese or English.
+        Cada estado tem o seu arquivo em `src/paises/br/data/estados`, então dá para contribuir sem mexer no código.
+        Os dados precisam ser escritos por você ou vir de conhecimento público. Não copie bases que você não tenha direito de copiar.
+  - type: dropdown
+    id: estado
+    attributes:
+      label: Estado / State
+      options:
+        - AC
+        - AL
+        - AP
+        - AM
+        - BA
+        - CE
+        - DF
+        - ES
+        - GO
+        - MA
+        - MT
+        - MS
+        - MG
+        - PA
+        - PB
+        - PR
+        - PE
+        - PI
+        - RJ
+        - RN
+        - RS
+        - RO
+        - RR
+        - SC
+        - SP
+        - SE
+        - TO
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que você quer incluir ou corrigir? / What do you want to add or fix?
+      multiple: true
+      options:
+        - Cidades / Cities
+        - Bairros / Neighborhoods
+        - Ruas e avenidas / Streets
+        - Faixa de CEP / CEP range
+        - Nomes ou sobrenomes regionais / Regional names
+        - Correção de erro / Fix a mistake
+    validations:
+      required: true
+  - type: textarea
+    id: dados
+    attributes:
+      label: Dados / Data
+      description: Liste o que você quer incluir ou corrigir. List what you want to add or fix.
+      placeholder: "Ilhéus, faixa de CEP 45650 a 45669, bairros Centro e Pontal"
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contribuição / Contribution
+      options:
+        - label: Posso abrir o pull request. I can open the pull request.
+        - label: Prefiro que alguém da comunidade faça. I would rather someone else does it.

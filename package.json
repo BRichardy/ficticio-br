@@ -1,0 +1,48 @@
+{
+  "name": "ficticio-br",
+  "version": "0.1.0",
+  "description": "Gerador de dados fictícios brasileiros para testes e demos. Fictitious Brazilian data generator for tests and demos.",
+  "keywords": ["brasil", "brazil", "faker", "cpf", "cnpj", "cep", "dados-ficticios", "fake-data", "test-data", "seed"],
+  "license": "MIT",
+  "author": "Ricardo Resende <https://github.com/BRichardy>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BRichardy/ficticio-br.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BRichardy/ficticio-br/issues"
+  },
+  "homepage": "https://github.com/BRichardy/ficticio-br#readme",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "ficticio-br": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.ts\"",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
