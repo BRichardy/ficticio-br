@@ -142,7 +142,7 @@ O dialeto muda como os nomes são citados, com aspas duplas em `postgres` e `sql
 
 ### PHP
 
-`php()` devolve um arquivo PHP que começa com `<?php` e faz um `return [ ... ];`, na sintaxe curta de arrays, pronto para um seeder ou uma fixture (no Laravel, por exemplo). Objetos aninhados continuam aninhados, então o endereço de uma `pessoa` é um array associativo em `'endereco'`, e um `complemento` ausente vira `null`.
+`php()` devolve um arquivo PHP que começa com `<?php` e `declare(strict_types=1);` e faz um `return [ ... ];`, na sintaxe curta de arrays, pronto para um seeder ou uma fixture (no Laravel, por exemplo). Objetos aninhados continuam aninhados, então o endereço de uma `pessoa` é um array associativo em `'endereco'`, e um `complemento` ausente vira `null`.
 
 ```ts
 import { php } from 'ficticio-br';
@@ -153,6 +153,8 @@ php('cpf', { quantidade: 100 });
 
 ```php
 <?php
+
+declare(strict_types=1);
 
 return [
     [
@@ -167,6 +169,50 @@ return [
 ```
 
 O resultado é sempre uma lista, mesmo sem `quantidade` ou com `quantidade: 1`, então o arquivo tem sempre o mesmo formato e dá para percorrer com um laço. As strings usam aspas simples, e só a aspa simples e a barra invertida são escapadas. Com `quantidade: 0` o resultado é `return [];`. A mesma seed sempre gera o mesmo PHP.
+
+A opção `formato` muda o desenho da saída. O padrão é `'array'`.
+
+| Opção | O que faz |
+|---|---|
+| `formato` | `'array'` (padrão), `'plano'` ou `'seeder'` |
+| `tabela` | nome da tabela, só com `'seeder'`. O padrão é o plural do tipo, como `pessoas` |
+| `bloco` | linhas por insert, só com `'seeder'`. O padrão é `500` |
+
+Com `formato: 'plano'` as linhas ficam planas e usam as mesmas colunas do `sql()`, como `endereco_cidade`, então dá para passar direto para `DB::table('pessoas')->insert($linhas)` ou para o PDO.
+
+```ts
+php('pessoa', { quantidade: 3, seed: 42, formato: 'plano' });
+```
+
+Com `formato: 'seeder'` sai uma classe de seeder do Laravel completa, com as mesmas colunas planas. O nome da classe vem da tabela em PascalCase mais `Seeder`, então `pessoas` vira `PessoasSeeder` e `codigos_postais` vira `CodigosPostaisSeeder`. Uma tabela que não forma um nome de classe válido, como uma que começa com número, dá um erro claro. Salve o arquivo como `database/seeders/PessoasSeeder.php`.
+
+```ts
+php('pessoa', { quantidade: 2000, seed: 42, formato: 'seeder' });
+php('pessoa', { quantidade: 10, formato: 'seeder', tabela: 'clientes' }); // ClientesSeeder
+```
+
+```php
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+final class PessoasSeeder extends Seeder
+{
+    public function run(): void
+    {
+        DB::table('pessoas')->insert([
+            [
+                'nome' => 'Raimundo Lopes Rodrigues',
+                'endereco_cidade' => 'Juazeiro do Norte',
+                'endereco_complemento' => null,
+            ],
+        ]);
+    }
+}
+```
+
+Uma lista grande é dividida em várias chamadas de `insert` de até 500 linhas, para que um único comando nunca passe do limite de placeholders do banco (65535 no MySQL e no PDO). Com 13 colunas, 500 linhas usam 6500 placeholders. Se a sua tabela tiver bem mais colunas, diminua com `bloco`.
 
 ### Validadores
 
@@ -187,14 +233,15 @@ npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
 npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
 npx ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
+npx ficticio-br pessoa --quantidade 10 --seed 42 --php --php-formato seeder --tabela clientes > ClientesSeeder.php
 npx ficticio-br --ajuda
 ```
 
 Objetos saem em JSON. Valores simples saem um por linha, ou em JSON com `--json`.
 
-Com `--sql`, ele imprime comandos `INSERT`. `--tabela <nome>` define a tabela e `--dialeto <postgres|mysql|sqlserver|sqlite>` escolhe o dialeto. Os dois só valem junto com `--sql`, e `--sql` não pode ser usado com `--json`.
+Com `--sql`, ele imprime comandos `INSERT`. `--tabela <nome>` define a tabela e `--dialeto <postgres|mysql|sqlserver|sqlite>` escolhe o dialeto. `--dialeto` só vale junto com `--sql`, e `--tabela` também vale com o seeder em PHP. `--sql` não pode ser usado com `--json`.
 
-Com `--php`, ele imprime um arquivo PHP com `return [ ... ];`. `--php` não pode ser usado com `--sql` nem com `--json`, e `--tabela` e `--dialeto` não valem para ele.
+Com `--php`, ele imprime um arquivo PHP com `return [ ... ];`. `--php-formato <array|plano|seeder>` escolhe o desenho, e `--bloco <n>` define as linhas por insert no seeder. `--tabela <nome>` vale com `--sql` e também com `--php --php-formato seeder`. `--php` não pode ser usado com `--sql` nem com `--json`, e `--dialeto` não vale para ele.
 
 ## O que tem nos dados
 

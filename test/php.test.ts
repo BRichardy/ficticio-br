@@ -9,7 +9,7 @@ import { stringPhp } from '../src/php.ts';
  * Entende arrays curtos, strings entre aspas simples, null, true, false e números.
  */
 function lerPhp(codigo: string): unknown {
-  const corpo = /^<\?php\n\n(?:\/\/[^\n]*\n)?return (.*);\n$/s.exec(codigo)?.[1];
+  const corpo = /^<\?php\n\ndeclare\(strict_types=1\);\n\n(?:\/\/[^\n]*\n)?return (.*);\n$/s.exec(codigo)?.[1];
   assert.ok(corpo !== undefined, 'esperava <?php e return [ ... ];');
   let i = 0;
   const espaco = () => {
@@ -67,6 +67,8 @@ test('php de pessoa com seed fixa tem saída estável', () => {
     php('pessoa', { seed: 42 }),
     `<?php
 
+declare(strict_types=1);
+
 // Dados fictícios gerados pelo ficticio-br, só para testes.
 return [
     [
@@ -93,7 +95,7 @@ return [
 
 test('o arquivo começa com <?php e termina com o return fechado', () => {
   const saida = php('pessoa', { quantidade: 2, seed: 1 });
-  assert.ok(saida.startsWith('<?php\n'));
+  assert.ok(saida.startsWith('<?php\n\ndeclare(strict_types=1);\n'));
   assert.ok(saida.includes('\nreturn [\n'));
   assert.ok(saida.endsWith('\n];\n'));
   assert.ok(!saida.includes('array('), 'só a sintaxe curta de arrays');
@@ -151,7 +153,7 @@ test('strings usam aspas simples e escapam aspa simples e barra invertida', () =
   assert.equal(stringPhp('linha 1\nlinha 2'), "'linha 1\nlinha 2'");
   assert.equal(stringPhp(''), "''");
   for (const texto of ["Sant'Ana", 'a\\b', "\\'", '\\\\', "'''", 'ação ✓ 日本']) {
-    assert.equal(lerPhp(`<?php\n\nreturn ${stringPhp(texto)};\n`), texto);
+    assert.equal(lerPhp(`<?php\n\ndeclare(strict_types=1);\n\nreturn ${stringPhp(texto)};\n`), texto);
   }
 });
 

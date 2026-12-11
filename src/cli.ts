@@ -2,7 +2,8 @@ import { parseArgs } from 'node:util';
 import { geradores, TIPOS_GERADOR } from './geradores/index.ts';
 import type { TipoGerador } from './geradores/index.ts';
 import { rodar } from './nucleo.ts';
-import { php } from './php.ts';
+import { BLOCO_PADRAO_PHP, FORMATOS_PHP, php } from './php.ts';
+import type { FormatoPhp } from './php.ts';
 import { DIALETOS, sql } from './sql.ts';
 import type { Dialeto } from './sql.ts';
 import { listarPaises, obterPais, PAIS_PADRAO } from './paises/index.ts';
@@ -31,7 +32,9 @@ Opções
   -j, --json             sempre imprime JSON
       --sql              imprime comandos INSERT, um por linha gerada
       --php              imprime um arquivo PHP com return [ ... ], para seeders e fixtures
-      --tabela <nome>    nome da tabela no --sql (padrão, o plural do tipo, como pessoas)
+      --php-formato <f>  array (padrão, endereço aninhado), plano (colunas do SQL) ou seeder (classe do Laravel), para o --php
+      --bloco <n>        linhas por insert no seeder (padrão ${BLOCO_PADRAO_PHP}), para o --php-formato seeder
+      --tabela <nome>    nome da tabela no --sql e no seeder (padrão, o plural do tipo, como pessoas)
       --dialeto <nome>   postgres, mysql, sqlserver ou sqlite (padrão postgres), para o --sql
   -h, --ajuda            mostra esta ajuda
 
@@ -41,6 +44,7 @@ Exemplos
   ficticio-br endereco --estado BA --cidade Salvador
   ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
   ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
+  ficticio-br pessoa --quantidade 10 --seed 42 --php --php-formato seeder --tabela clientes > ClientesSeeder.php
 
 Os dados são fictícios e servem só para testes.
 `;
@@ -66,6 +70,8 @@ export function executar(argv: string[]): string {
       json: { type: 'boolean', short: 'j' },
       sql: { type: 'boolean' },
       php: { type: 'boolean' },
+      'php-formato': { type: 'string' },
+      bloco: { type: 'string' },
       tabela: { type: 'string' },
       dialeto: { type: 'string' },
       ajuda: { type: 'boolean', short: 'h' },
@@ -110,6 +116,19 @@ export function executar(argv: string[]): string {
 
   if (values.sql && values.php) throw new Error('--sql e --php não podem ser usados juntos. Escolha um formato.');
   if (values.php && values.json) throw new Error('--php e --json não podem ser usados juntos. Escolha um formato.');
+  const formatoPhp = values['php-formato'];
+  if (formatoPhp !== undefined) {
+    if (!values.php) throw new Error('--php-formato só vale junto com --php.');
+    if (!(FORMATOS_PHP as readonly string[]).includes(formatoPhp)) {
+      throw new Error(`formato PHP desconhecido "${formatoPhp}". Formatos disponíveis: ${FORMATOS_PHP.join(', ')}.`);
+    }
+  }
+  const seeder = values.php && formatoPhp === 'seeder';
+  if (values.bloco !== undefined) {
+    if (!seeder) throw new Error('--bloco só vale junto com --php --php-formato seeder.');
+    const n = Number(values.bloco);
+    if (!Number.isInteger(n) || n < 1) throw new Error('--bloco precisa ser um inteiro maior que zero.');
+  }
   if (values.sql) {
     if (values.json) throw new Error('--sql e --json não podem ser usados juntos. Escolha um formato.');
     if (values.dialeto !== undefined && !(DIALETOS as readonly string[]).includes(values.dialeto)) {
@@ -121,11 +140,18 @@ export function executar(argv: string[]): string {
       ...(values.dialeto !== undefined ? { dialeto: values.dialeto as Dialeto } : {}),
     } as never);
   }
-  if (values.tabela !== undefined || values.dialeto !== undefined) {
-    throw new Error('--tabela e --dialeto só valem junto com --sql.');
+  if (values.dialeto !== undefined || (values.tabela !== undefined && !seeder)) {
+    throw new Error('--tabela e --dialeto só valem junto com --sql. A --tabela também vale com --php --php-formato seeder.');
   }
 
-  if (values.php) return php(tipo as TipoGerador, opcoes as never);
+  if (values.php) {
+    return php(tipo as TipoGerador, {
+      ...opcoes,
+      ...(formatoPhp !== undefined ? { formato: formatoPhp as FormatoPhp } : {}),
+      ...(values.tabela !== undefined ? { tabela: values.tabela } : {}),
+      ...(values.bloco !== undefined ? { bloco: Number(values.bloco) } : {}),
+    } as never);
+  }
 
   const gerar = geradores[tipo as TipoGerador] as Gerar<unknown, OpcoesBase>;
   const resultado = rodar(gerar, opcoes as OpcoesBase & { quantidade?: number });

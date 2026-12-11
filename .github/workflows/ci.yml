@@ -21,3 +21,29 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+
+  php:
+    # O ubuntu-latest já vem com PHP, então o php -l roda direto, sem nenhuma action extra.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Gerar os arquivos PHP
+        run: |
+          mkdir php-saida
+          node dist/bin.js pessoa --quantidade 50 --seed 42 --php > php-saida/array.php
+          node dist/bin.js pessoa --quantidade 50 --seed 42 --php --php-formato plano > php-saida/plano.php
+          node dist/bin.js pessoa --quantidade 1200 --seed 42 --php --php-formato seeder > php-saida/PessoasSeeder.php
+          node dist/bin.js endereco --quantidade 50 --seed 3 --php --php-formato seeder --tabela clientes_vip > php-saida/ClientesVipSeeder.php
+      - name: Conferir a sintaxe com php -l
+        run: |
+          php -v
+          for arquivo in php-saida/*.php; do php -l "$arquivo"; done
+      - name: Carregar os arrays com o PHP
+        run: |
+          php -r '$a = require "php-saida/array.php"; $p = require "php-saida/plano.php"; if (count($a) !== 50 || count($p) !== 50 || !is_array($a[0]["endereco"]) || !array_key_exists("endereco_cidade", $p[0])) { fwrite(STDERR, "estrutura inesperada\n"); exit(1); }'

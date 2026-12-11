@@ -144,7 +144,7 @@ The dialect changes how names are quoted: double quotes in `postgres` and `sqlit
 
 ### PHP
 
-`php()` returns a PHP file that starts with `<?php` and does a `return [ ... ];`, using the short array syntax, ready for a seeder or a fixture (in Laravel, for example). Nested objects stay nested, so the address of a `pessoa` is an associative array under `'endereco'`, and a missing `complemento` becomes `null`.
+`php()` returns a PHP file that starts with `<?php` and `declare(strict_types=1);` and does a `return [ ... ];`, using the short array syntax, ready for a seeder or a fixture (in Laravel, for example). Nested objects stay nested, so the address of a `pessoa` is an associative array under `'endereco'`, and a missing `complemento` becomes `null`.
 
 ```ts
 import { php } from 'ficticio-br';
@@ -155,6 +155,8 @@ php('cpf', { quantidade: 100 });
 
 ```php
 <?php
+
+declare(strict_types=1);
 
 return [
     [
@@ -169,6 +171,50 @@ return [
 ```
 
 The result is always a list, even without `quantidade` or with `quantidade: 1`, so the file always has the same shape and you can loop over it. Strings use single quotes, and only the single quote and the backslash are escaped. With `quantidade: 0` the result is `return [];`. The same seed always gives the same PHP.
+
+The `formato` option changes the shape. It is `'array'` by default.
+
+| Option | What it does |
+|---|---|
+| `formato` | `'array'` (default), `'plano'` or `'seeder'` |
+| `tabela` | table name, only with `'seeder'`. Default is the plural of the type, like `pessoas` |
+| `bloco` | rows per insert, only with `'seeder'`. Default is `500` |
+
+With `formato: 'plano'` the rows are flat and use the same columns as `sql()`, like `endereco_cidade`, so you can pass them straight to `DB::table('pessoas')->insert($linhas)` or to PDO.
+
+```ts
+php('pessoa', { quantidade: 3, seed: 42, formato: 'plano' });
+```
+
+With `formato: 'seeder'` you get a whole Laravel seeder class, with the same flat columns. The class name comes from the table in PascalCase plus `Seeder`, so `pessoas` gives `PessoasSeeder` and `codigos_postais` gives `CodigosPostaisSeeder`. A table that would not make a valid class name, like one that starts with a number, fails with a clear message. Save the file as `database/seeders/PessoasSeeder.php`.
+
+```ts
+php('pessoa', { quantidade: 2000, seed: 42, formato: 'seeder' });
+php('pessoa', { quantidade: 10, formato: 'seeder', tabela: 'clientes' }); // ClientesSeeder
+```
+
+```php
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+final class PessoasSeeder extends Seeder
+{
+    public function run(): void
+    {
+        DB::table('pessoas')->insert([
+            [
+                'nome' => 'Raimundo Lopes Rodrigues',
+                'endereco_cidade' => 'Juazeiro do Norte',
+                'endereco_complemento' => null,
+            ],
+        ]);
+    }
+}
+```
+
+A big list is split into several `insert` calls of up to 500 rows each, so a single command never goes over the placeholder limit of the database (65535 in MySQL and PDO). With 13 columns, 500 rows use 6500 placeholders. If your table has many more columns, lower it with `bloco`.
 
 ### Validators
 
@@ -189,14 +235,15 @@ npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
 npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
 npx ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
+npx ficticio-br pessoa --quantidade 10 --seed 42 --php --php-formato seeder --tabela clientes > ClientesSeeder.php
 npx ficticio-br --ajuda
 ```
 
 Objects are printed as JSON. Simple values are printed one per line, or as JSON with `--json`.
 
-With `--sql`, it prints `INSERT` commands instead. `--tabela <name>` sets the table and `--dialeto <postgres|mysql|sqlserver|sqlite>` picks the dialect. Both only work together with `--sql`, and `--sql` cannot be combined with `--json`.
+With `--sql`, it prints `INSERT` commands instead. `--tabela <name>` sets the table and `--dialeto <postgres|mysql|sqlserver|sqlite>` picks the dialect. `--dialeto` only works together with `--sql`, and `--tabela` also works with the PHP seeder. `--sql` cannot be combined with `--json`.
 
-With `--php`, it prints a PHP file with `return [ ... ];`. `--php` cannot be combined with `--sql` or `--json`, and `--tabela` and `--dialeto` do not apply to it.
+With `--php`, it prints a PHP file with `return [ ... ];`. `--php-formato <array|plano|seeder>` picks the shape, and `--bloco <n>` sets the rows per insert in the seeder. `--tabela <name>` works with `--sql` and also with `--php --php-formato seeder`. `--php` cannot be combined with `--sql` or `--json`, and `--dialeto` does not apply to it.
 
 ## What is inside the data
 
