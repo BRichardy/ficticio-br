@@ -93,11 +93,18 @@ email({ nome: 'João Pedro Ávila' });      // "joao_avila7@example.org"
 
 ### Countries
 
-Brazil is the only country with data for now, and it is the default, so nothing changes if you ignore `pais`. Asking for a country that does not exist yet fails with a clear message that lists the available ones.
+Brazil is the default, so nothing changes if you ignore `pais`. The available countries are:
+
+- **BR, Brasil.** CPF and CNPJ, DDD per state, CEP ranges per city.
+- **PT, Portugal.** NIF (person) and NIPC (company) with valid check digits, mobile and landline numbers with 9 digits, postal codes like `1000-123`. The `estado` option takes the district or autonomous region by name (`'Lisboa'`) or by its ISO 3166-2:PT code (`'11'`).
+
+Asking for a country that does not exist yet fails with a clear message that lists the available ones.
 
 ```ts
 nome({ pais: 'BR' });  // same as nome()
-nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil)
+documento({ pais: 'PT' });                    // "123 456 789", a NIF
+endereco({ pais: 'PT', estado: 'Porto' });
+nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil), PT (Portugal)
 ```
 
 `cpf()`, `cnpj()` and `cep()` are Brazilian by nature. For any country use `documento()` and `codigoPostal()`.
