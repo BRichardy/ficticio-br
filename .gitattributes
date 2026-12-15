@@ -1,0 +1,2 @@
+# O GitHub trata SQL como linguagem de dados e esconde da barra de linguagens. Esta linha faz os exemplos .sql aparecerem.
+*.sql linguist-detectable=true

@@ -21,6 +21,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: Conferir se os exemplos estão atualizados
+        run: |
+          npm run examples
+          git diff --exit-code examples/
+          test -z "$(git status --porcelain examples/)"
 
   php:
     # O ubuntu-latest já vem com PHP, então o php -l roda direto, sem nenhuma action extra.
