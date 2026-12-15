@@ -91,11 +91,18 @@ email({ nome: 'João Pedro Ávila' });      // "joao_avila7@example.org"
 
 ### Países
 
-Por enquanto só o Brasil tem dados, e ele é o padrão, então nada muda se você ignorar o `pais`. Pedir um país que ainda não existe dá um erro claro, com a lista dos disponíveis.
+O Brasil é o padrão, então nada muda se você ignorar o `pais`. Os países disponíveis são:
+
+- **BR, Brasil.** CPF e CNPJ, DDD por estado, faixas de CEP por cidade.
+- **PT, Portugal.** NIF (pessoa) e NIPC (empresa) com dígito de controlo válido, telemóvel e telefone fixo com 9 dígitos, código postal como `1000-123`. A opção `estado` recebe o distrito ou a região autónoma pelo nome (`'Lisboa'`) ou pelo código ISO 3166-2:PT (`'11'`).
+
+Pedir um país que ainda não existe dá um erro claro, com a lista dos disponíveis.
 
 ```ts
 nome({ pais: 'BR' });  // igual a nome()
-nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil)
+documento({ pais: 'PT' });                    // "123 456 789", um NIF
+endereco({ pais: 'PT', estado: 'Porto' });
+nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil), PT (Portugal)
 ```
 
 `cpf()`, `cnpj()` e `cep()` são brasileiros por natureza. Para qualquer país use `documento()` e `codigoPostal()`.

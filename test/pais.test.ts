@@ -107,6 +107,6 @@ test('um país registrado funciona em todos os geradores com pais', () => {
 
   // O Brasil continua igual e o erro agora lista os dois países.
   assert.equal(nome({ seed: 42 }), 'Leonardo Reis Lopes');
-  assert.throws(() => nome({ pais: 'XX' }), /BR \(Brasil\), ZZ \(País de teste\)/);
+  assert.throws(() => nome({ pais: 'XX' }), /BR \(Brasil\), PT \(Portugal\), ZZ \(País de teste\)/);
   assert.throws(() => documento({ pais: 'ZZ', tipo: 'cpf' }), /não tem o documento "cpf".*id/);
 });
