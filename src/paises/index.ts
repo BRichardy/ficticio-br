@@ -1,4 +1,5 @@
 import { brasil } from './br/index.ts';
+import { mexico } from './mx/index.ts';
 import { portugal } from './pt/index.ts';
 import type { Pais } from './tipos.ts';
 
@@ -44,3 +45,4 @@ export function obterPais(codigo: string = PAIS_PADRAO): Pais {
 // Países incluídos no projeto. Para incluir um novo, importe o módulo e registre aqui.
 registrarPais(brasil);
 registrarPais(portugal);
+registrarPais(mexico);

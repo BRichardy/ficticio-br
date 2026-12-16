@@ -105,8 +105,11 @@ test('um país registrado funciona em todos os geradores com pais', () => {
   assert.deepEqual(Object.keys(p), ['nome', 'sexo', 'nascimento', 'id', 'email', 'telefone', 'endereco']);
   assert.deepEqual(pessoa({ pais: 'ZZ', seed: 5, quantidade: 3 }), pessoa({ pais: 'ZZ', seed: 5, quantidade: 3 }));
 
-  // O Brasil continua igual e o erro agora lista os dois países.
+  // O Brasil continua igual e o erro agora lista os países disponíveis.
   assert.equal(nome({ seed: 42 }), 'Leonardo Reis Lopes');
-  assert.throws(() => nome({ pais: 'XX' }), /BR \(Brasil\), PT \(Portugal\), ZZ \(País de teste\)/);
+  assert.throws(
+    () => nome({ pais: 'XX' }),
+    /BR \(Brasil\), PT \(Portugal\), MX \(México\), ZZ \(País de teste\)/,
+  );
   assert.throws(() => documento({ pais: 'ZZ', tipo: 'cpf' }), /não tem o documento "cpf".*id/);
 });

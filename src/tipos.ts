@@ -56,6 +56,14 @@ export interface OpcoesDocumentoGerador extends OpcoesBase, OpcoesFormato, Opcoe
 export interface OpcoesDocumento extends OpcoesDocumentoGerador, OpcoesPais {
   /** Qual documento gerar, como "cpf" ou "cnpj". Se faltar, usa o documento da pessoa do país. */
   tipo?: string;
+  /** Nome completo, para documentos que dependem do nome, como a CURP. */
+  nome?: string;
+  /** Data de nascimento AAAA-MM-DD, para documentos que dependem dela. */
+  nascimento?: string;
+  /** Sexo, para documentos que dependem dele. */
+  sexo?: Sexo;
+  /** Gera um RFC de pessoa moral (12 caracteres) quando true. */
+  moral?: boolean;
 }
 
 export interface Endereco {
@@ -83,7 +91,12 @@ export interface PessoaBase {
 }
 
 /**
- * Pessoa fictícia. O documento da pessoa tem o nome que o país define, no Brasil "cpf".
- * Quando houver outros países, este tipo deve ficar genérico.
+ * Pessoa fictícia. O documento da pessoa tem o nome que o país define:
+ * "cpf" no Brasil, "nif" em Portugal e "curp" no México.
  */
-export type Pessoa = PessoaBase & { cpf: string };
+export type Pessoa = PessoaBase & {
+  cpf?: string;
+  nif?: string;
+  curp?: string;
+  [documento: string]: string | Endereco | Sexo | undefined;
+};

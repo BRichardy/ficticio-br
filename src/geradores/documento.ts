@@ -8,11 +8,12 @@ import type { OpcoesDocumento } from '../tipos.ts';
  */
 export const gerarDocumento: Gerar<string, OpcoesDocumento> = (rng, opcoes) => {
   const pais = obterPais(opcoes.pais);
-  const tipo = (opcoes.tipo ?? pais.documentoDaPessoa).toLowerCase();
-  const gerar = pais.documentos[tipo];
+  const pedido = opcoes.tipo ?? pais.documentoDaPessoa;
+  const chave = Object.keys(pais.documentos).find((nome) => nome.toLowerCase() === pedido.toLowerCase());
+  const gerar = chave === undefined ? undefined : pais.documentos[chave];
   if (!gerar) {
     const lista = Object.keys(pais.documentos).join(', ');
-    throw new Error(`ficticio-br: o país ${pais.codigo} não tem o documento "${tipo}". Documentos disponíveis: ${lista}.`);
+    throw new Error(`ficticio-br: o país ${pais.codigo} não tem o documento "${pedido.toLowerCase()}". Documentos disponíveis: ${lista}.`);
   }
   return gerar(rng, opcoes);
 };

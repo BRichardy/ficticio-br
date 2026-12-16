@@ -95,14 +95,18 @@ O Brasil é o padrão, então nada muda se você ignorar o `pais`. Os países di
 
 - **BR, Brasil.** CPF e CNPJ, DDD por estado, faixas de CEP por cidade.
 - **PT, Portugal.** NIF (pessoa) e NIPC (empresa) com dígito de controlo válido, telemóvel e telefone fixo com 9 dígitos, código postal como `1000-123`. A opção `estado` recebe o distrito ou a região autónoma pelo nome (`'Lisboa'`) ou pelo código ISO 3166-2:PT (`'11'`).
+- **MX, México.** CURP e RFC (pessoa física e moral) com dígito verificador válido, telefone de 10 dígitos com LADA real, código postal de 5 dígitos e nomes com apelido paterno e materno. A opção `estado` recebe a abreviação (`'JAL'`), o nome completo (`'Jalisco'`) ou a chave da CURP (`'JC'`).
 
 Pedir um país que ainda não existe dá um erro claro, com a lista dos disponíveis.
 
 ```ts
 nome({ pais: 'BR' });  // igual a nome()
 documento({ pais: 'PT' });                    // "123 456 789", um NIF
+documento({ pais: 'MX' });                    // uma CURP como "FOMA930626HCSLRN40"
+documento({ pais: 'MX', tipo: 'rfc' });       // um RFC de 13 caracteres como "GUFP531014W41"
 endereco({ pais: 'PT', estado: 'Porto' });
-nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil), PT (Portugal)
+endereco({ pais: 'MX', estado: 'Jalisco' });
+nome({ pais: 'XX' });  // Error, país "XX" ainda não é suportado. Países disponíveis, BR (Brasil), PT (Portugal), MX (México)
 ```
 
 `cpf()`, `cnpj()` e `cep()` são brasileiros por natureza. Para qualquer país use `documento()` e `codigoPostal()`.

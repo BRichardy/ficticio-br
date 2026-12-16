@@ -15,10 +15,10 @@ export const gerarPessoa: Gerar<Pessoa, OpcoesPessoa> = (rng, opcoes) => {
   const pais = obterPais(opcoes.pais);
   const sexo: Sexo = opcoes.sexo ?? (rng.chance(0.5) ? 'f' : 'm');
   const estado = pais.sortearRegiao ? pais.sortearRegiao(rng, opcoes.estado) : opcoes.estado;
-  const comum = { estado, formatado: opcoes.formatado };
 
   const nome = pais.gerarNome(rng, { sexo });
   const nascimento = gerarNascimento(rng, {});
+  const comum = { estado, formatado: opcoes.formatado, nome, nascimento, sexo };
   const documento = (pais.documentos[pais.documentoDaPessoa] as NonNullable<(typeof pais.documentos)[string]>)(rng, comum);
   const email = gerarEmail(rng, { nome, pais: pais.codigo });
   const telefone = pais.gerarTelefone(rng, { ...comum, tipo: 'celular' });
