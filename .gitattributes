@@ -1,2 +1,5 @@
 # O GitHub trata SQL como linguagem de dados e esconde da barra de linguagens. Esta linha faz os exemplos .sql aparecerem.
 *.sql linguist-detectable=true
+
+# O GitHub trata a pasta examples/ como documentação e não conta na barra de linguagens. Esta linha faz os exemplos PHP e SQL contarem.
+examples/** linguist-documentation=false
