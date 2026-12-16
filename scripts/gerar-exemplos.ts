@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { php, sql } from '../src/index.ts';
+import { csv, php, sql } from '../src/index.ts';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -21,6 +21,13 @@ const arquivos: Record<string, string> = {
   'examples/sql/pessoas-pt.sqlite.sql': sql('pessoa', { quantidade: 20, seed: 9, pais: 'PT', dialeto: 'sqlite' }),
   'examples/sql/pessoas-mx.sqlite.sql': sql('pessoa', { quantidade: 20, seed: 13, pais: 'MX', dialeto: 'sqlite' }),
   'examples/sql/pessoas.sqlserver.sql': sql('pessoa', { quantidade: 20, seed: 11, dialeto: 'sqlserver' }),
+  'examples/sql/empresas.postgres.sql': sql('empresa', { quantidade: 20, seed: 42, dialeto: 'postgres' }),
+
+  // CSV
+  'examples/csv/empresas.csv': csv('empresa', { quantidade: 20, seed: 42 }),
+
+  // PHP de empresas, com as mesmas colunas do SQL
+  'examples/php/empresas.php': php('empresa', { quantidade: 20, seed: 42, formato: 'plano' }),
 };
 
 for (const [caminho, conteudo] of Object.entries(arquivos)) {

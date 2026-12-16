@@ -15,12 +15,15 @@ export const endereco = criarFuncao(geradores.endereco);
 export const email = criarFuncao(geradores.email);
 export const nascimento = criarFuncao(geradores.nascimento);
 export const pessoa = criarFuncao(geradores.pessoa);
+export const empresa = criarFuncao(geradores.empresa);
 
 export { gerador } from './gerador.ts';
 export type { GeradorComSeed } from './gerador.ts';
 export { json } from './json.ts';
 export { php, FORMATOS_PHP } from './php.ts';
 export type { FormatoPhp, OpcoesPhp } from './php.ts';
+export { csv, SEPARADORES_CSV } from './csv.ts';
+export type { OpcoesCsv, SeparadorCsv } from './csv.ts';
 export { sql, DIALETOS } from './sql.ts';
 export type { Dialeto, OpcoesSql } from './sql.ts';
 export { TIPOS_GERADOR } from './geradores/index.ts';
@@ -29,6 +32,7 @@ export type { TipoGerador } from './geradores/index.ts';
 // Validadores, úteis para testar o seu próprio código.
 export { cpfValido } from './paises/br/geradores/cpf.ts';
 export { cnpjValido } from './paises/br/geradores/cnpj.ts';
+export { inscricaoEstadualValida, UFS_COM_IE_VALIDADA } from './paises/br/geradores/inscricao-estadual.ts';
 
 // Países. Para incluir um país novo, veja "Como adicionar um país" no CONTRIBUTING.pt-BR.md.
 export { listarPaises, obterPais, registrarPais, PAIS_PADRAO } from './paises/index.ts';
@@ -56,6 +60,17 @@ export type {
 export type { OpcoesEmail } from './geradores/email.ts';
 export type { OpcoesNascimento } from './geradores/nascimento.ts';
 export type { OpcoesPessoa } from './geradores/pessoa.ts';
+
+// Empresas (Brasil)
+export { CNAES } from './paises/br/data/empresas.ts';
+export type { Cnae } from './paises/br/data/empresas.ts';
+export type {
+  Empresa,
+  NaturezaJuridica,
+  OpcoesEmpresa,
+  Porte,
+  Socio,
+} from './paises/br/geradores/empresa.ts';
 
 // Brasil
 export { ESTADOS } from './paises/br/tipos.ts';
