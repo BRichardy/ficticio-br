@@ -30,6 +30,7 @@ Branch: feat/mexico. Test runner: `npm test` (node --test). Typecheck: `npm run 
 - T7 (S11) — testes MX e ajuste de `test/pais.test.ts` — inline — feito: `test/pais-mx.test.ts` com 15 testes; `test/localizacao.test.ts` ajustado para `cpf` opcional.
 - T8 (S12) — READMEs — inline — feito: `README.md`, `README.pt-BR.md`.
 - T9 (S13) — typecheck, build e suíte completa — inline — feito: `npm run typecheck`, `npm run build`, `npm test` (113 passam, 6 ignorados).
+- T10 (docs) — exemplo SQL do México e notas de contribuição — inline — feito: `scripts/gerar-exemplos.ts` gera `examples/sql/pessoas-mx.sqlite.sql`; READMEs listam o exemplo; CONTRIBUTING descreve o tipo `Pessoa` genérico.
 
 ## Log
 
@@ -37,3 +38,4 @@ Branch: feat/mexico. Test runner: `npm test` (node --test). Typecheck: `npm run 
 - L2 — Decisões de algoritmo: CURP módulo 10 com dicionário de 37 símbolos e pesos 18..2; RFC módulo 11 com 11→0 e 10→A; `Pessoa` precisa de `curp` e `nif` opcionais.
 - L3 — `gerarDocumento` passou a procurar o documento sem diferenciar maiúsculas (`rfcMoral` funciona); `Pessoa` ganhou `cpf`/`nif`/`curp` opcionais e índice para documentos; `test/localizacao.test.ts` usa `p.cpf!`.
 - L4 — Verificação: `npm run typecheck` ok; `npm run build` ok; `npm test` com 113 testes passando e 6 ignorados.
+- L5 — Follow-up de documentação: exemplo SQL do México em `examples/sql/pessoas-mx.sqlite.sql` e correção do texto sobre `Pessoa` nos dois CONTRIBUTING. `npm run examples`, `npm run typecheck`, `npm test` e `npm run build` verdes.

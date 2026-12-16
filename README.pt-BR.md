@@ -270,7 +270,7 @@ Quer incluir a sua cidade ou a sua região? Essa é a forma mais fácil de ajuda
 A pasta [examples/](examples) tem arquivos reais gerados pela própria biblioteca, sempre com seed fixa. Dá para abrir e ver como fica cada saída.
 
 - PHP: [PessoasSeeder.php](examples/php/PessoasSeeder.php), um seeder do Laravel, [pessoas.php](examples/php/pessoas.php) e [enderecos.php](examples/php/enderecos.php), arrays com `return [ ... ];`.
-- SQL: [pessoas.postgres.sql](examples/sql/pessoas.postgres.sql), [enderecos.mysql.sql](examples/sql/enderecos.mysql.sql), [pessoas-pt.sqlite.sql](examples/sql/pessoas-pt.sqlite.sql) com dados de Portugal e [pessoas.sqlserver.sql](examples/sql/pessoas.sqlserver.sql).
+- SQL: [pessoas.postgres.sql](examples/sql/pessoas.postgres.sql), [enderecos.mysql.sql](examples/sql/enderecos.mysql.sql), [pessoas-pt.sqlite.sql](examples/sql/pessoas-pt.sqlite.sql) com dados de Portugal, [pessoas-mx.sqlite.sql](examples/sql/pessoas-mx.sqlite.sql) com dados do México e [pessoas.sqlserver.sql](examples/sql/pessoas.sqlserver.sql).
 
 Para gerar tudo de novo, rode `npm run examples`. O CI confere que os arquivos continuam iguais à saída da biblioteca.
 

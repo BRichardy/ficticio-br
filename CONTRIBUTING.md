@@ -122,7 +122,7 @@ Things to know.
 - The postal code goes in the `cep` field of an address, whatever the country. The `estado` field holds the state, province or region.
 - `cpf()`, `cnpj()` and `cep()` stay Brazilian. Your documents are reached with `documento({ pais: 'PT', tipo: 'nif' })`.
 - If your country has no document with check digits, generate a plain test number and say so in your comments.
-- The TypeScript type of `Pessoa` still says the document is `cpf`, because Brazil is the only country so far. At runtime the field gets the name you set in `documentoDaPessoa`. If that bothers you, open a draft pull request and we make the type generic together.
+- The `Pessoa` type has optional `cpf`, `nif` and `curp` fields plus an index signature, so a country module can add its own document field. At runtime the field gets the name you set in `documentoDaPessoa`.
 - You can try a module without opening a pull request, by calling `registrarPais()` from your own code.
 - Do not invent data. If you only know part of it, a smaller correct list is better than a big doubtful one.
 - Do not change the Brazil folder in a country pull request.

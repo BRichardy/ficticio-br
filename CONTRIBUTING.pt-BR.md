@@ -122,7 +122,7 @@ O que vale saber.
 - O código postal vai no campo `cep` do endereço, seja qual for o país. O campo `estado` guarda o estado, província ou região.
 - `cpf()`, `cnpj()` e `cep()` continuam brasileiros. Os seus documentos são acessados com `documento({ pais: 'PT', tipo: 'nif' })`.
 - Se o seu país não tem documento com dígito verificador, gere um número de teste simples e avise nos comentários.
-- O tipo `Pessoa` no TypeScript ainda diz que o documento é `cpf`, porque o Brasil é o único país até agora. Em tempo de execução o campo recebe o nome que você definiu em `documentoDaPessoa`. Se isso incomodar, abra um pull request em rascunho e a gente deixa o tipo genérico junto.
+- O tipo `Pessoa` tem campos opcionais `cpf`, `nif` e `curp`, além de uma assinatura de índice, então um módulo de país pode adicionar o próprio campo de documento. Em tempo de execução o campo recebe o nome que você definiu em `documentoDaPessoa`.
 - Dá para testar um módulo sem abrir pull request, chamando `registrarPais()` no seu próprio código.
 - Não invente dados. Se você conhece só uma parte, uma lista menor e correta vale mais que uma grande e duvidosa.
 - Não mexa na pasta do Brasil em um pull request de país.

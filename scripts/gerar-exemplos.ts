@@ -19,6 +19,7 @@ const arquivos: Record<string, string> = {
   'examples/sql/pessoas.postgres.sql': sql('pessoa', { quantidade: 20, seed: 42, dialeto: 'postgres' }),
   'examples/sql/enderecos.mysql.sql': sql('endereco', { quantidade: 20, seed: 7, dialeto: 'mysql' }),
   'examples/sql/pessoas-pt.sqlite.sql': sql('pessoa', { quantidade: 20, seed: 9, pais: 'PT', dialeto: 'sqlite' }),
+  'examples/sql/pessoas-mx.sqlite.sql': sql('pessoa', { quantidade: 20, seed: 13, pais: 'MX', dialeto: 'sqlite' }),
   'examples/sql/pessoas.sqlserver.sql': sql('pessoa', { quantidade: 20, seed: 11, dialeto: 'sqlserver' }),
 };
 
