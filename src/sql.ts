@@ -27,6 +27,7 @@ const TABELA_PADRAO: Record<TipoGerador, string> = {
   email: 'emails',
   nascimento: 'nascimentos',
   pessoa: 'pessoas',
+  empresa: 'empresas',
 };
 
 export function tabelaPadrao(tipo: TipoGerador): string {

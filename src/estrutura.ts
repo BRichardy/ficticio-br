@@ -18,6 +18,7 @@ export type Registro = { [chave: string]: Valor };
 const CAMPOS_OPCIONAIS: Partial<Record<TipoGerador, { caminho: string[]; campo: string; depoisDe: string }[]>> = {
   endereco: [{ caminho: [], campo: 'complemento', depoisDe: 'numero' }],
   pessoa: [{ caminho: ['endereco'], campo: 'complemento', depoisDe: 'numero' }],
+  empresa: [{ caminho: ['endereco'], campo: 'complemento', depoisDe: 'numero' }],
 };
 
 function normalizarValor(valor: unknown): Valor {

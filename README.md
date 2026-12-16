@@ -2,7 +2,7 @@
 
 **English** | [Português](README.pt-BR.md)
 
-Fictitious data for tests and demos, starting with Brazil. Names, CPF, CNPJ, phones, CEP, addresses and e-mails that look right and pass the check digits, with zero dependencies. The structure is ready for other countries too, and contributions are welcome.
+Fictitious data for tests and demos, starting with Brazil. Names, CPF, CNPJ, companies, phones, CEP, addresses and e-mails that look right and pass the check digits, with zero dependencies. The structure is ready for other countries too, and contributions are welcome.
 
 > Everything here is made up. CPF and CNPJ numbers have valid check digits, so a random one can match a real person or company by pure chance. Use this only for tests, demos and development. Never use it to register, sign up or identify anyone for real.
 
@@ -66,6 +66,7 @@ The function names are in Portuguese because the domain is Brazilian. The option
 | `email()` | E-mail built from a name, always on `example.com`, `example.org` or `example.net` |
 | `nascimento()` | Birth date as `YYYY-MM-DD` |
 | `pessoa()` | A full person, everything consistent with the same state |
+| `empresa()` | A complete company, Brazil only. See [Companies](#companies) |
 
 ## Options
 
@@ -122,6 +123,79 @@ const g = gerador({ seed: 42 });
 const cliente = { nome: g.nome(), cpf: g.cpf(), cep: g.cep({ estado: 'BA' }) };
 ```
 
+### Companies
+
+`empresa()` generates a fictitious Brazilian company, with address, phone and state registration (`inscricaoEstadual`) from the same state.
+
+```ts
+import { empresa } from 'ficticio-br';
+
+empresa({ seed: 42 });
+empresa({ quantidade: 10, estado: 'BA', socios: true });
+empresa({ porte: 'MEI' });
+```
+
+```json
+{
+  "razaoSocial": "Eduarda Gonçalves Moura",
+  "nomeFantasia": "Eduarda Gonçalves Moura",
+  "cnpj": "02.795.781/0001-83",
+  "inscricaoEstadual": "910083045",
+  "cnaePrincipal": {
+    "codigo": "8630-5/03",
+    "descricao": "Atividade médica ambulatorial restrita a consultas"
+  },
+  "naturezaJuridica": {
+    "codigo": "213-5",
+    "descricao": "Empresário (Individual)"
+  },
+  "porte": "MEI",
+  "dataAbertura": "2009-12-01",
+  "email": "financeiro@eduardagoncalvesmoura.example.org",
+  "site": "https://www.eduardagoncalvesmoura.example.org",
+  "telefone": "(89) 5441-2704",
+  "endereco": {
+    "logradouro": "Rua das Palmeiras",
+    "numero": "s/n",
+    "complemento": "Fundos 9",
+    "bairro": "Vila Industrial",
+    "cidade": "Teresina",
+    "estado": "PI",
+    "cep": "64095-021"
+  }
+}
+```
+
+| Field | What it is |
+| --- | --- |
+| `razaoSocial` | Legal name, with a suffix that matches the legal nature, like `Ltda` or `S/A`. For MEI and individual entrepreneurs it is the person's name, sometimes followed by the CPF or the line of business |
+| `nomeFantasia` | Trade name |
+| `cnpj` | Head office CNPJ with valid check digits, the same as `cnpj()` |
+| `inscricaoEstadual` | State registration, digits only, with valid check digits for the state of the address |
+| `cnaePrincipal` | `codigo` in the `0000-0/00` format and `descricao`, taken from a list of 49 real CNAE subclasses |
+| `naturezaJuridica` | `codigo` and `descricao` from the CONCLA legal nature table, like `206-2` Sociedade Empresária Limitada |
+| `porte` | Company size: `MEI`, `ME`, `EPP` or `DEMAIS` |
+| `dataAbertura` | Opening date, `AAAA-MM-DD`, between 1980 and 2024, and from 2009 for MEI |
+| `email` and `site` | Built from the trade name, always on `example.com`, `example.org` or `example.net` |
+| `telefone` | Landline or mobile, with the state's DDD |
+| `endereco` | Same shape as `endereco()` |
+| `socios` | Only present when the `socios` option is used. Each partner has `nome`, `cpf` and `qualificacao` |
+
+| Option | What it does |
+| --- | --- |
+| `porte` | Fixes the size, like `'MEI'` |
+| `socios` | `true` picks 1 to 3 partners, a number fixes how many. An MEI always has one partner, the entrepreneur |
+| `estado`, `cidade`, `formatado`, `seed`, `quantidade` | As in the other generators. `formatado: false` removes the mask from CNPJ, CEP and phone |
+
+About the state registration.
+
+- Check digits follow the rules published by SINTEGRA for each state, and the tests check the official examples of each state. All 27 states are validated.
+- The format is the current one in each state. `inscricaoEstadualValida(ie, uf)` also accepts both lengths of RN, 9 and 10 digits, and of BA, 8 and 9 digits, with or without punctuation.
+- Every company gets a state registration, even though in real life many service companies do not have one.
+- Some states have extra rules for certain ranges or for rural producers, like the SP rural producer registration that starts with `P`. Only common company registrations are generated here.
+
+`empresa()` only exists for Brazil. Asking for another country fails with a clear message.
+
 ### JSON
 
 ```ts
@@ -148,6 +222,29 @@ sql('cpf', { quantidade: 5, dialeto: 'sqlserver' });
 | `dialeto` | `'postgres'` (default), `'mysql'`, `'sqlserver'` or `'sqlite'` |
 
 The dialect changes how names are quoted: double quotes in `postgres` and `sqlite`, backticks in `mysql` and square brackets in `sqlserver`. Single quotes inside values are doubled, so a name like `Sant'Ana` does not break the command (in `mysql` the backslash is escaped too). The table and column names are validated, and an invalid one fails with a clear message. Simple types like `cpf` and `nome` become one column named after the type. The same seed always gives the same SQL.
+
+### CSV
+
+`csv()` returns the data as CSV (RFC 4180), with a header row and CRLF line breaks. It uses the same columns as `sql()`, so the address of a `pessoa` becomes `endereco_logradouro`, `endereco_cidade` and so on. A missing value, like `complemento`, becomes an empty field. A field is quoted when it contains the separator, a quote, a line break or spaces at the edges, and inner quotes are doubled.
+
+```ts
+import { csv } from 'ficticio-br';
+
+csv('empresa', { quantidade: 3, seed: 42 });
+csv('pessoa', { quantidade: 10, separador: ',' });
+```
+
+```csv
+razaoSocial,nomeFantasia,cnpj,inscricaoEstadual,cnaePrincipal_codigo,cnaePrincipal_descricao,naturezaJuridica_codigo,naturezaJuridica_descricao,porte,dataAbertura,email,site,telefone,endereco_logradouro,endereco_numero,endereco_complemento,endereco_bairro,endereco_cidade,endereco_estado,endereco_cep
+Farol Indústria Ltda,Farol,91.613.228/0001-02,49529701446,7420-0/01,"Atividades de produção de fotografias, exceto aérea e submarina",206-2,Sociedade Empresária Limitada,ME,2024-11-15,financeiro@farol.example.net,https://www.farol.example.net,(66) 99354-1712,Travessa Santa Rita,511,,Colinas,Cuiabá,MT,78153-547
+```
+
+| Option | What it does |
+| --- | --- |
+| `separador` | `';'` (default) or `','`. The default is the semicolon because Excel in Portuguese uses the comma as the decimal separator, and a comma-separated file often lands entirely in the first column |
+| `cabecalho` | `false` drops the header row. Default `true` |
+
+A list, like the company's `socios`, becomes one field with JSON. The same seed always gives the same CSV.
 
 ### PHP
 
@@ -228,9 +325,10 @@ A big list is split into several `insert` calls of up to 500 rows each, so a sin
 Handy to check your own code against the same rules.
 
 ```ts
-import { cpfValido, cnpjValido } from 'ficticio-br';
+import { cpfValido, cnpjValido, inscricaoEstadualValida } from 'ficticio-br';
 
 cpfValido('529.982.247-25'); // true
+inscricaoEstadualValida('110.042.490.114', 'SP'); // true
 ```
 
 ## Command line
@@ -240,7 +338,11 @@ npx ficticio-br pessoa --quantidade 3 --seed 42
 npx ficticio-br cpf --sem-formato
 npx ficticio-br endereco --estado BA --cidade Salvador
 npx ficticio-br nome --pais BR
+npx ficticio-br empresa --quantidade 3 --seed 42 --socios
 npx ficticio-br pessoa --quantidade 10 --seed 42 --sql --tabela clientes --dialeto mysql
+npx ficticio-br empresa --quantidade 100 --seed 42 --csv --saida empresas.csv
+npx ficticio-br pessoa --quantidade 10 --seed 42 --csv --separador virgula
+npx ficticio-br empresa --quantidade 50 --seed 42 --sql --dialeto mysql --tabela fornecedores --saida empresas.sql
 npx ficticio-br pessoa --quantidade 10 --seed 42 --php > pessoas.php
 npx ficticio-br pessoa --quantidade 10 --seed 42 --php --php-formato seeder --tabela clientes > ClientesSeeder.php
 npx ficticio-br --ajuda
@@ -249,6 +351,12 @@ npx ficticio-br --ajuda
 Objects are printed as JSON. Simple values are printed one per line, or as JSON with `--json`.
 
 With `--sql`, it prints `INSERT` commands instead. `--tabela <name>` sets the table and `--dialeto <postgres|mysql|sqlserver|sqlite>` picks the dialect. `--dialeto` only works together with `--sql`, and `--tabela` also works with the PHP seeder. `--sql` cannot be combined with `--json`.
+
+With `--csv`, it prints CSV with a header, in the same format as `csv()`. `--separador <;|,>` picks the separator, and the default is `;`. Because the shell treats `;` as the end of a command, write `--separador ';'` with quotes or use the name `--separador virgula`, or `--separador ponto-e-virgula`. `--csv` cannot be combined with `--json`, `--sql` or `--php`.
+
+With `--saida <file>`, or `-o`, the output goes to the file instead of the screen. It works with any format: JSON, CSV, SQL and PHP.
+
+`--porte <MEI|ME|EPP|DEMAIS>` and `--socios [n]` only apply to `empresa`. `--socios` without a number picks 1 to 3 partners.
 
 With `--php`, it prints a PHP file with `return [ ... ];`. `--php-formato <array|plano|seeder>` picks the shape, and `--bloco <n>` sets the rows per insert in the seeder. `--tabela <name>` works with `--sql` and also with `--php --php-formato seeder`. `--php` cannot be combined with `--sql` or `--json`, and `--dialeto` does not apply to it.
 
@@ -267,8 +375,9 @@ Want to add your city or your region? That is the easiest way to help, see [CONT
 
 The [examples/](examples) folder has real files generated by the library itself, always with a fixed seed. Open them to see what each output looks like.
 
-- PHP: [PessoasSeeder.php](examples/php/PessoasSeeder.php), a Laravel seeder, and [pessoas.php](examples/php/pessoas.php) and [enderecos.php](examples/php/enderecos.php), arrays with `return [ ... ];`.
-- SQL: [pessoas.postgres.sql](examples/sql/pessoas.postgres.sql), [enderecos.mysql.sql](examples/sql/enderecos.mysql.sql), [pessoas-pt.sqlite.sql](examples/sql/pessoas-pt.sqlite.sql) with data from Portugal and [pessoas.sqlserver.sql](examples/sql/pessoas.sqlserver.sql).
+- PHP: [PessoasSeeder.php](examples/php/PessoasSeeder.php), a Laravel seeder, and [pessoas.php](examples/php/pessoas.php) and [enderecos.php](examples/php/enderecos.php), arrays with `return [ ... ];`, and [empresas.php](examples/php/empresas.php), companies with the SQL columns.
+- SQL: [pessoas.postgres.sql](examples/sql/pessoas.postgres.sql), [enderecos.mysql.sql](examples/sql/enderecos.mysql.sql), [pessoas-pt.sqlite.sql](examples/sql/pessoas-pt.sqlite.sql) with data from Portugal, [pessoas.sqlserver.sql](examples/sql/pessoas.sqlserver.sql) and [empresas.postgres.sql](examples/sql/empresas.postgres.sql).
+- CSV: [empresas.csv](examples/csv/empresas.csv).
 
 To generate them again, run `npm run examples`. CI checks that the files still match the library output.
 

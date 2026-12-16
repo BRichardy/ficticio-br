@@ -5,6 +5,7 @@
  */
 import { gerarCep } from '../paises/br/geradores/cep.ts';
 import { gerarCnpj } from '../paises/br/geradores/cnpj.ts';
+import { gerarEmpresa } from '../paises/br/geradores/empresa.ts';
 import { gerarCpf } from '../paises/br/geradores/cpf.ts';
 import { gerarCodigoPostal } from './codigo-postal.ts';
 import { gerarDocumento } from './documento.ts';
@@ -28,6 +29,7 @@ export const geradores = {
   email: gerarEmail,
   nascimento: gerarNascimento,
   pessoa: gerarPessoa,
+  empresa: gerarEmpresa,
 } as const;
 
 export type TipoGerador = keyof typeof geradores;

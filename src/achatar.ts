@@ -67,6 +67,7 @@ function achatarObjeto(obj: Record<string, unknown>, prefixo: string, saida: Map
 const COLUNAS_OPCIONAIS: Partial<Record<TipoGerador, [string, string][]>> = {
   endereco: [['complemento', 'numero']],
   pessoa: [['endereco_complemento', 'endereco_numero']],
+  empresa: [['endereco_complemento', 'endereco_numero']],
 };
 
 /** Gera os dados do tipo e devolve uma tabela achatada, com colunas e linhas. */
