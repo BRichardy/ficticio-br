@@ -53,7 +53,7 @@ test('endereco aceita cidade, ignorando acento e maiúsculas', () => {
 test('pessoa tem tudo do mesmo estado', () => {
   for (const p of pessoa({ estado: 'BA', quantidade: 50, seed: 'p' })) {
     assert.equal(p.endereco.estado, 'BA');
-    assert.equal(p.cpf[10], '5'); // 9º dígito, região fiscal da Bahia
+    assert.equal(p.cpf![10], '5'); // 9º dígito, região fiscal da Bahia
     assert.match(p.telefone, /^\((71|73|74|75|77)\) 9/);
     assert.match(p.nascimento, /^\d{4}-\d{2}-\d{2}$/);
     assert.match(p.email, /@example\.(com|org|net)$/);

@@ -2,7 +2,7 @@ import type { Rng } from '../../../aleatorio.ts';
 import type { Gerar } from '../../../nucleo.ts';
 import { normalizar } from '../../../nucleo.ts';
 import { obterPais, PAIS_PADRAO } from '../../index.ts';
-import type { Endereco, OpcoesBase, OpcoesEstado, OpcoesFormato } from '../../../tipos.ts';
+import type { Endereco, OpcoesBase, OpcoesEstado, OpcoesFormato, Pessoa } from '../../../tipos.ts';
 import { DOMINIOS_EXEMPLO } from '../../../geradores/email.ts';
 import { gerarNascimento } from '../../../geradores/nascimento.ts';
 import { gerarPessoa } from '../../../geradores/pessoa.ts';
@@ -78,6 +78,12 @@ const QUALIFICACOES = ['Sócio-Administrador', 'Sócio', 'Sócio', 'Administrado
 const ANO_MIN_ABERTURA = 1980;
 const ANO_MAX_ABERTURA = 2024;
 
+/** O gerador de empresa é só do Brasil, então a pessoa sempre tem CPF. */
+function cpfObrigatorio(pessoa: Pessoa): string {
+  if (pessoa.cpf === undefined) throw new Error('ficticio-br: pessoa brasileira sem CPF.');
+  return pessoa.cpf;
+}
+
 /** Outro sobrenome, diferente do primeiro, para não sair "Silva e Silva". */
 function outroSobrenome(rng: Rng, primeiro: string): string {
   let outro = rng.sortear(SOBRENOMES);
@@ -138,7 +144,7 @@ export const gerarEmpresa: Gerar<Empresa, OpcoesEmpresa> = (rng, opcoes) => {
 
   if (porte === 'MEI') {
     // O MEI é empresário individual, e a razão social é o nome da pessoa, às vezes seguido do CPF.
-    const cpfSemFormato = dono.cpf.replace(/\D/g, '');
+    const cpfSemFormato = cpfObrigatorio(dono).replace(/\D/g, '');
     razaoSocial = rng.chance(0.5) ? `${dono.nome} ${cpfSemFormato}` : dono.nome;
     naturezaJuridica = NATUREZAS.individual;
     nomeFantasia = rng.chance(0.5) ? `${palavra} ${ramo}` : dono.nome;
@@ -200,7 +206,7 @@ export const gerarEmpresa: Gerar<Empresa, OpcoesEmpresa> = (rng, opcoes) => {
       const p = i === 0 && porte === 'MEI' ? dono : gerarPessoa(rng, comum);
       return {
         nome: p.nome,
-        cpf: p.cpf,
+        cpf: cpfObrigatorio(p),
         qualificacao: porte === 'MEI' ? 'Empresário' : i === 0 ? 'Sócio-Administrador' : rng.sortear(QUALIFICACOES),
       };
     });

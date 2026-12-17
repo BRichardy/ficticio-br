@@ -80,3 +80,13 @@ export type { OpcoesCnpj } from './paises/br/geradores/cnpj.ts';
 export type { OpcoesCpf } from './paises/br/geradores/cpf.ts';
 export { DADOS_ESTADOS } from './paises/br/data/estados/index.ts';
 export type { Cidade, DadosEstado } from './paises/br/data/tipos.ts';
+
+// México
+export { curpValido } from './paises/mx/geradores/curp.ts';
+export { rfcValido } from './paises/mx/geradores/rfc.ts';
+export { ESTADOS as ESTADOS_MX } from './paises/mx/tipos.ts';
+export type { Estado as EstadoMX, EstadoEntrada as EstadoEntradaMX } from './paises/mx/tipos.ts';
+export type { OpcoesCurp } from './paises/mx/geradores/curp.ts';
+export type { OpcoesRfc } from './paises/mx/geradores/rfc.ts';
+export { DADOS_ESTADOS as DADOS_ESTADOS_MX } from './paises/mx/data/estados/index.ts';
+export type { Cidade as CidadeMX, DadosEstado as DadosEstadoMX } from './paises/mx/data/tipos.ts';
