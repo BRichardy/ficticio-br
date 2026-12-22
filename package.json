@@ -24,7 +24,7 @@
     }
   },
   "bin": {
-    "ficticio-br": "./dist/bin.js"
+    "ficticio-br": "dist/bin.js"
   },
   "files": [
     "dist",
