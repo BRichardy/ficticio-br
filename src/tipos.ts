@@ -58,6 +58,8 @@ export interface OpcoesDocumento extends OpcoesDocumentoGerador, OpcoesPais {
   tipo?: string;
   /** Nome completo, para documentos que dependem do nome, como a CURP. */
   nome?: string;
+  /** Só para o CNPJ. Gera o CNPJ alfanumérico, com letras maiúsculas na raiz. Padrão false. */
+  alfanumerico?: boolean;
   /** Data de nascimento AAAA-MM-DD, para documentos que dependem dela. */
   nascimento?: string;
   /** Sexo, para documentos que dependem dele. */

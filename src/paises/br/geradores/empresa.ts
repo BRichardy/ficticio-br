@@ -58,6 +58,8 @@ export interface OpcoesEmpresa extends OpcoesBase, OpcoesFormato, OpcoesEstado {
   cidade?: string;
   /** Fixa o porte. Sem isto, sorteia. */
   porte?: Porte;
+  /** Gera o CNPJ alfanumérico, com letras maiúsculas na raiz. Padrão false. */
+  alfanumerico?: boolean;
   /**
    * Inclui a lista de sócios. true sorteia de 1 a 3 sócios, um número fixa a quantidade.
    * Sem isto, o campo socios não aparece.
@@ -169,7 +171,7 @@ export const gerarEmpresa: Gerar<Empresa, OpcoesEmpresa> = (rng, opcoes) => {
     nomeFantasia = rng.chance(0.5) ? palavra : `${palavra} ${ramo}`;
   }
 
-  const cnpj = gerarCnpj(rng, { formatado: opcoes.formatado });
+  const cnpj = gerarCnpj(rng, { formatado: opcoes.formatado, alfanumerico: opcoes.alfanumerico });
   const inscricaoEstadual = gerarInscricaoEstadual(rng, uf);
   const cnae = rng.sortear(CNAES);
   // O MEI existe desde 2009.
@@ -186,7 +188,7 @@ export const gerarEmpresa: Gerar<Empresa, OpcoesEmpresa> = (rng, opcoes) => {
   const empresa: Empresa = {
     razaoSocial,
     nomeFantasia,
-    cnpj: formatado ? formatarCnpj(cnpj.replace(/\D/g, '')) : cnpj,
+    cnpj: formatado ? formatarCnpj(cnpj.replace(/[.\-/]/g, '')) : cnpj,
     inscricaoEstadual,
     cnaePrincipal: { codigo: cnae.codigo, descricao: cnae.descricao },
     naturezaJuridica: { ...naturezaJuridica },

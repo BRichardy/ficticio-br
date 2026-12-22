@@ -15,5 +15,10 @@ export const gerarDocumento: Gerar<string, OpcoesDocumento> = (rng, opcoes) => {
     const lista = Object.keys(pais.documentos).join(', ');
     throw new Error(`ficticio-br: o país ${pais.codigo} não tem o documento "${pedido.toLowerCase()}". Documentos disponíveis: ${lista}.`);
   }
+  // A opção alfanumerico só existe no CNPJ.
+  const alfanumerico = opcoes.alfanumerico;
+  if (alfanumerico && chave !== 'cnpj') {
+    throw new Error('ficticio-br: alfanumerico só vale para o CNPJ, não para "' + chave + '".');
+  }
   return gerar(rng, opcoes);
 };

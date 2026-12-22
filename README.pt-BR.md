@@ -25,6 +25,7 @@ import { pessoa, cpf, cnpj, endereco } from 'ficticio-br';
 
 cpf();                       // "845.168.775-03"
 cnpj({ formatado: false });  // "61720748000153"
+cnpj({ alfanumerico: true }); // CNPJ com letras, como "12.ABC.345/0001-88"
 endereco({ estado: 'BA' });  // { logradouro, numero, bairro, cidade, estado, cep }
 pessoa({ seed: 42, estado: 'BA' });
 ```
@@ -186,6 +187,7 @@ empresa({ porte: 'MEI' });
 | Opção | O que faz |
 | --- | --- |
 | `porte` | Fixa o porte, como `'MEI'` |
+| `alfanumerico` | `true` gera o CNPJ alfanumérico, com letras maiúsculas nas 8 primeiras posições. Padrão `false` |
 | `socios` | `true` sorteia de 1 a 3 sócios, e um número fixa a quantidade. O MEI tem sempre um sócio, o próprio empresário |
 | `estado`, `cidade`, `formatado`, `seed`, `quantidade` | Como nos outros geradores. `formatado: false` tira a máscara do CNPJ, do CEP e do telefone |
 
@@ -324,13 +326,14 @@ Uma lista grande é dividida em várias chamadas de `insert` de até 500 linhas,
 
 ### Validadores
 
-Servem para conferir o seu próprio código com as mesmas regras.
+Servem para conferir o seu próprio código com as mesmas regras. `cnpjValido()` aceita tanto o CNPJ numérico quanto o alfanumérico, com ou sem máscara. Só aceita letras maiúsculas, então letras minúsculas não valem.
 
 ```ts
 import { cpfValido, cnpjValido, inscricaoEstadualValida } from 'ficticio-br';
 
 cpfValido('529.982.247-25'); // true
 inscricaoEstadualValida('110.042.490.114', 'SP'); // true
+cnpjValido('12.ABC.345/01DE-35'); // true, o CNPJ alfanumérico
 ```
 
 ## Linha de comando
@@ -359,6 +362,8 @@ Com `--csv`, ele imprime CSV com cabeçalho, no mesmo formato de `csv()`. `--sep
 Com `--saida <arquivo>`, ou `-o`, a saída vai para o arquivo em vez da tela. Vale para qualquer formato, JSON, CSV, SQL e PHP.
 
 `--porte <MEI|ME|EPP|DEMAIS>` e `--socios [n]` valem só para `empresa`. `--socios` sem número sorteia de 1 a 3 sócios.
+
+`--alfanumerico` gera o CNPJ com letras. Vale para `cnpj`, `empresa` e `documento --tipo cnpj`, e dá erro com qualquer outro tipo.
 
 Com `--php`, ele imprime um arquivo PHP com `return [ ... ];`. `--php-formato <array|plano|seeder>` escolhe o desenho, e `--bloco <n>` define as linhas por insert no seeder. `--tabela <nome>` vale com `--sql` e também com `--php --php-formato seeder`. `--php` não pode ser usado com `--sql` nem com `--json`, e `--dialeto` não vale para ele.
 

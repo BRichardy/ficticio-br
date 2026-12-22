@@ -34,6 +34,7 @@ export function ajuda(): string {
     '      --porte <valor>    MEI, ME, EPP ou DEMAIS, para empresa',
     '      --socios [n]       inclui os sócios da empresa, n sócios (sem n, de 1 a 3)',
     '      --sem-formato      sem pontos, traços e parênteses',
+    '      --alfanumerico     CNPJ com letras, para cnpj, empresa e documento --tipo cnpj',
     '  -j, --json             sempre imprime JSON',
     '      --csv              imprime CSV, com cabeçalho e as mesmas colunas do --sql',
     '      --separador <s>    ";" (padrão) ou "," (ou os nomes ponto-e-virgula e virgula), para o --csv',
@@ -101,6 +102,7 @@ export function executarComSaida(argv: string[]): ResultadoCli {
       porte: { type: 'string' },
       socios: { type: 'boolean' },
       'sem-formato': { type: 'boolean' },
+      alfanumerico: { type: 'boolean' },
       json: { type: 'boolean', short: 'j' },
       csv: { type: 'boolean' },
       separador: { type: 'string' },
@@ -160,6 +162,11 @@ export function executarComSaida(argv: string[]): ResultadoCli {
     opcoes.pais = pais.codigo;
   }
   if (values['sem-formato']) opcoes.formatado = false;
+  if (values.alfanumerico) {
+    const doCnpj = tipo === 'cnpj' || tipo === 'empresa' || (tipo === 'documento' && values.tipo?.toLowerCase() === 'cnpj');
+    if (!doCnpj) throw new Error('--alfanumerico só vale para cnpj, empresa ou documento com --tipo cnpj.');
+    opcoes.alfanumerico = true;
+  }
 
   if (values.quantidade !== undefined) {
     const n = Number(values.quantidade);

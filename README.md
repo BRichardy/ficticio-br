@@ -25,6 +25,7 @@ import { pessoa, cpf, cnpj, endereco } from 'ficticio-br';
 
 cpf();                       // "845.168.775-03"
 cnpj({ formatado: false });  // "61720748000153"
+cnpj({ alfanumerico: true }); // CNPJ with letters, like "12.ABC.345/0001-88"
 endereco({ estado: 'BA' });  // { logradouro, numero, bairro, cidade, estado, cep }
 pessoa({ seed: 42, estado: 'BA' });
 ```
@@ -188,6 +189,7 @@ empresa({ porte: 'MEI' });
 | Option | What it does |
 | --- | --- |
 | `porte` | Fixes the size, like `'MEI'` |
+| `alfanumerico` | `true` generates the alphanumeric CNPJ, with capital letters in the first 8 characters. Default `false` |
 | `socios` | `true` picks 1 to 3 partners, a number fixes how many. An MEI always has one partner, the entrepreneur |
 | `estado`, `cidade`, `formatado`, `seed`, `quantidade` | As in the other generators. `formatado: false` removes the mask from CNPJ, CEP and phone |
 
@@ -326,13 +328,14 @@ A big list is split into several `insert` calls of up to 500 rows each, so a sin
 
 ### Validators
 
-Handy to check your own code against the same rules.
+Handy to check your own code against the same rules. `cnpjValido()` accepts both the numeric CNPJ and the alphanumeric one, with or without the mask. It only accepts capital letters, so lowercase letters are not valid.
 
 ```ts
 import { cpfValido, cnpjValido, inscricaoEstadualValida } from 'ficticio-br';
 
 cpfValido('529.982.247-25'); // true
 inscricaoEstadualValida('110.042.490.114', 'SP'); // true
+cnpjValido('12.ABC.345/01DE-35'); // true, the alphanumeric CNPJ
 ```
 
 ## Command line
@@ -361,6 +364,8 @@ With `--csv`, it prints CSV with a header, in the same format as `csv()`. `--sep
 With `--saida <file>`, or `-o`, the output goes to the file instead of the screen. It works with any format: JSON, CSV, SQL and PHP.
 
 `--porte <MEI|ME|EPP|DEMAIS>` and `--socios [n]` only apply to `empresa`. `--socios` without a number picks 1 to 3 partners.
+
+`--alfanumerico` generates the CNPJ with letters. It works with `cnpj`, `empresa` and `documento --tipo cnpj`, and gives an error with any other type.
 
 With `--php`, it prints a PHP file with `return [ ... ];`. `--php-formato <array|plano|seeder>` picks the shape, and `--bloco <n>` sets the rows per insert in the seeder. `--tabela <name>` works with `--sql` and also with `--php --php-formato seeder`. `--php` cannot be combined with `--sql` or `--json`, and `--dialeto` does not apply to it.
 
