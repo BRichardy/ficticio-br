@@ -1,8 +1,8 @@
 {
   "name": "ficticio-br",
   "version": "0.1.0",
-  "description": "Gerador de dados fictícios brasileiros para testes e demos. Fictitious Brazilian data generator for tests and demos.",
-  "keywords": ["brasil", "brazil", "faker", "cpf", "cnpj", "cep", "dados-ficticios", "fake-data", "test-data", "seed"],
+  "description": "Gerador de dados fictícios do Brasil, de Portugal e do México para testes e demos. Fictitious data generator for Brazil, Portugal and Mexico, for tests and demos.",
+  "keywords": ["brasil", "brazil", "portugal", "mexico", "faker", "cpf", "cnpj", "cep", "dados-ficticios", "fake-data", "test-data", "seed"],
   "license": "MIT",
   "author": "Ricardo Resende <https://github.com/BRichardy>",
   "repository": {
